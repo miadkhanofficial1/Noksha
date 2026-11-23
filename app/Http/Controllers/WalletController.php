@@ -34,12 +34,27 @@ class WalletController extends Controller
             ->latest()
             ->paginate(15);
 
-        // Permissions & balances
-        $canWithdraw = $user->isSellerOrCreator() || $user->isAdmin();
         $balance = (float) ($wallet->balance ?? $user->balance ?? 0.00);
         $earningsBalance = (float) ($user->earnings_balance ?? $wallet->earnings_balance ?? 0.00);
 
-        return view('wallet.index', compact('wallet', 'transactions', 'canWithdraw', 'balance', 'earningsBalance'));
+        // Pending payouts held in verification
+        $pendingPayoutsTotal = (float) Withdrawal::where('user_id', $user->id)
+            ->where('status', 'pending')
+            ->sum('amount');
+        $availableWithdrawable = max(0.0, $balance - $pendingPayoutsTotal);
+
+        // Permissions & balances: Allowed for creators, sellers, admins, or any user with withdrawable balance
+        $canWithdraw = $user->isSellerOrCreator() || $user->isAdmin() || $balance >= self::MIN_WITHDRAWAL_AMOUNT;
+
+        return view('wallet.index', compact(
+            'wallet',
+            'transactions',
+            'canWithdraw',
+            'balance',
+            'earningsBalance',
+            'pendingPayoutsTotal',
+            'availableWithdrawable'
+        ));
     }
 
     /**
@@ -140,6 +155,7 @@ class WalletController extends Controller
 
     /**
      * Submit a creator payout / withdrawal request.
+     * Enforces Admin Approval: does NOT immediately deduct balance or auto-complete.
      */
     public function withdraw(Request $request): RedirectResponse
     {
@@ -160,8 +176,8 @@ class WalletController extends Controller
 
         $user = auth()->user();
 
-        if (!$user->isSellerOrCreator() && !$user->isAdmin()) {
-            return back()->with('error', 'Only verified creators and sellers can request payouts from their earnings.');
+        if (!$user) {
+            return back()->with('error', 'Please log in to submit a payout request.');
         }
 
         $wallet = $user->wallet ?? Wallet::firstOrCreate(
@@ -170,30 +186,23 @@ class WalletController extends Controller
         );
 
         $amount = (float) $validated['amount'];
-        $availableEarnings = (float) ($user->earnings_balance ?? 0.00);
-        $availableWallet = (float) ($wallet->balance ?? 0.00);
+        $walletBalance = (float) ($wallet->balance ?? $user->balance ?? 0.00);
 
-        // Verify sufficient balance
-        if ($availableEarnings >= $amount) {
-            // Deduct from creator earnings
-            if (Schema::hasColumn('users', 'earnings_balance')) {
-                $user->decrement('earnings_balance', $amount);
-            }
-            if (Schema::hasColumn('wallets', 'earnings_balance')) {
-                $wallet->decrement('earnings_balance', $amount);
-            }
-        } elseif ($availableWallet >= $amount) {
-            // Deduct from wallet balance
-            $wallet->decrement('balance', $amount);
-            if (Schema::hasColumn('users', 'balance')) {
-                $user->decrement('balance', $amount);
-            }
-        } else {
-            $maxAvail = max($availableEarnings, $availableWallet);
-            return back()->with('error', "Insufficient balance for withdrawal. Requested ৳" . number_format($amount, 2) . ", but your available balance is ৳" . number_format($maxAvail, 2) . ". Minimum payout is ৳500.00.");
+        // Calculate currently pending payout requests
+        $pendingPayoutsTotal = (float) Withdrawal::where('user_id', $user->id)
+            ->where('status', 'pending')
+            ->sum('amount');
+
+        $availableWithdrawable = max(0.0, $walletBalance - $pendingPayoutsTotal);
+
+        if ($amount > $availableWithdrawable) {
+            return back()->with(
+                'error',
+                "Insufficient available balance. You have ৳" . number_format($walletBalance, 2) . " total balance, with ৳" . number_format($pendingPayoutsTotal, 2) . " held in pending payouts. Maximum available to withdraw is ৳" . number_format($availableWithdrawable, 2) . "."
+            );
         }
 
-        // Create Withdrawal model record
+        // Create Withdrawal model record with status = 'pending' (funds NOT deducted yet)
         $withdrawal = Withdrawal::create([
             'user_id' => $user->id,
             'amount' => $amount,
@@ -210,30 +219,34 @@ class WalletController extends Controller
             default => strtoupper($validated['payment_method']),
         };
 
-        // Record pending withdrawal in wallet_transactions
+        // Record pending withdrawal transaction in wallet_transactions (status = 'pending')
         WalletTransaction::create([
             'wallet_id' => $wallet->id,
             'user_id' => $user->id,
             'type' => 'withdrawal',
             'amount' => $amount,
             'credits_transacted' => 0,
-            'balance_after' => $wallet->fresh()->balance,
-            'description' => "Payout request #WTH-{$withdrawal->id} via {$methodLabel} ({$validated['account_details']})",
+            'balance_after' => $walletBalance,
+            'reference_type' => 'withdrawal_request',
+            'reference_id' => $withdrawal->id,
+            'payment_method' => $methodLabel,
+            'sender_number' => $validated['account_details'],
+            'description' => "Payout request #WTH-{$withdrawal->id} via {$methodLabel} ({$validated['account_details']})" . (!empty($validated['note']) ? " | Note: {$validated['note']}" : ""),
             'status' => 'pending',
         ]);
 
-        // Send in-app notification if Notification model exists
+        // Send in-app notification to the user
         if (class_exists(Notification::class)) {
             Notification::send(
                 $user->id,
-                'Withdrawal Request Submitted',
-                "Your payout request #WTH-{$withdrawal->id} for ৳" . number_format($amount, 2) . " via {$methodLabel} is pending approval and processing.",
-                'seller',
+                'Payout Request Submitted',
+                "Your payout request #WTH-{$withdrawal->id} for ৳" . number_format($amount, 2) . " via {$methodLabel} has been submitted for Admin approval.",
+                'finance',
                 route('wallet.index')
             );
         }
 
-        return back()->with('success', "✅ Payout request for ৳" . number_format($amount, 2) . " submitted successfully! Our financial team will review and disburse your funds within 24–48 business hours.");
+        return back()->with('success', "Payout request #WTH-{$withdrawal->id} of ৳" . number_format($amount, 2) . " submitted! Funds are held pending admin review and disbursement within 24–48 business hours.");
     }
 
     /**

@@ -104,20 +104,17 @@ class PayoutController extends Controller
         $amount = (float) $validated['amount'];
         $availableEarnings = (float) $user->earnings_balance;
 
+        $pendingWithdrawals = (float) Withdrawal::where('user_id', $user->id)
+            ->where('status', 'pending')
+            ->sum('amount');
+        $effectiveAvailable = max(0.0, $availableEarnings - $pendingWithdrawals);
+
         // Ensure sufficient available seller royalties balance
-        if ($availableEarnings < $amount) {
-            return back()->with('error', "Insufficient seller earnings balance. You requested ৳" . number_format($amount, 2) . ", but your available royalty earnings balance is ৳" . number_format($availableEarnings, 2) . ". Note: Deposited buyer wallet funds cannot be withdrawn via creator cashout.");
+        if ($effectiveAvailable < $amount) {
+            return back()->with('error', "Insufficient available seller earnings balance. You requested ৳" . number_format($amount, 2) . ", but your available royalty earnings balance after pending requests is ৳" . number_format($effectiveAvailable, 2) . ". (Pending payouts: ৳" . number_format($pendingWithdrawals, 2) . ")");
         }
 
-        // Deduct from seller earnings balance
-        if (Schema::hasColumn('users', 'earnings_balance')) {
-            $user->decrement('earnings_balance', $amount);
-        }
-        if (Schema::hasColumn('wallets', 'earnings_balance')) {
-            $wallet->decrement('earnings_balance', $amount);
-        }
-
-        // Create Withdrawal record
+        // Create Withdrawal record with status = 'pending' (funds NOT deducted yet; deducted upon admin approval)
         $withdrawal = Withdrawal::create([
             'user_id' => $user->id,
             'amount' => $amount,

@@ -150,7 +150,7 @@ class AdminFinanceController extends Controller
     }
 
     /**
-     * Approve a pending creator payout request and mark transaction as completed.
+     * Approve a pending creator payout request, permanently deduct funds from wallet balance, and disburse.
      */
     public function approveWithdrawal(int|string $id): RedirectResponse
     {
@@ -163,35 +163,66 @@ class AdminFinanceController extends Controller
         }
 
         DB::transaction(function () use ($withdrawal) {
+            $seller = $withdrawal->user;
+            $wallet = $seller->wallet ?? Wallet::firstOrCreate(['user_id' => $seller->id], ['balance' => 0.00]);
+
+            // Deduct the requested payout amount permanently from wallet balance upon Admin approval
+            $wallet->decrement('balance', $withdrawal->amount);
+            if (Schema::hasColumn('users', 'balance')) {
+                $seller->update(['balance' => $wallet->balance]);
+            }
+
+            // Also deduct from earnings_balance if creator has earnings
+            if (Schema::hasColumn('users', 'earnings_balance') && ($seller->earnings_balance ?? 0) >= $withdrawal->amount) {
+                $seller->decrement('earnings_balance', $withdrawal->amount);
+            }
+            if (Schema::hasColumn('wallets', 'earnings_balance') && ($wallet->earnings_balance ?? 0) >= $withdrawal->amount) {
+                $wallet->decrement('earnings_balance', $withdrawal->amount);
+            }
+
             $withdrawal->update(['status' => 'approved']);
 
-            // Find matching pending withdrawal transaction in wallet ledger and mark as completed
+            // Find matching pending withdrawal transaction in wallet ledger and mark as completed with final balance_after
             $tx = WalletTransaction::where('user_id', $withdrawal->user_id)
-                ->where('type', 'withdrawal')
-                ->where('status', 'pending')
-                ->where('amount', $withdrawal->amount)
+                ->whereIn('type', ['withdrawal', 'payout'])
+                ->where(function ($q) use ($withdrawal) {
+                    $q->where('reference_id', $withdrawal->id)
+                      ->orWhere('description', 'like', "%#WTH-{$withdrawal->id}%");
+                })
                 ->latest()
                 ->first();
 
-            if ($tx) {
-                $tx->update(['status' => 'completed']);
+            if (!$tx) {
+                $tx = WalletTransaction::where('user_id', $withdrawal->user_id)
+                    ->whereIn('type', ['withdrawal', 'payout'])
+                    ->where('status', 'pending')
+                    ->where('amount', $withdrawal->amount)
+                    ->latest()
+                    ->first();
             }
 
-            // Send notification to the creator
+            if ($tx) {
+                $tx->update([
+                    'status' => 'completed',
+                    'balance_after' => $wallet->balance,
+                ]);
+            }
+
+            // Send in-app notification to the user
             Notification::send(
                 $withdrawal->user_id,
                 'Payout Approved & Disbursed',
-                "Your payout request #WTH-{$withdrawal->id} for ৳" . number_format($withdrawal->amount, 2) . " via " . strtoupper($withdrawal->payment_method) . " ({$withdrawal->account_details}) has been approved and paid out.",
+                "Your payout request of ৳" . number_format($withdrawal->amount, 2) . " has been approved and disbursed.",
                 'finance',
-                route('seller.payouts.index')
+                route('wallet.index')
             );
         });
 
-        return back()->with('success', "✅ Payout #WTH-{$withdrawal->id} of ৳" . number_format($withdrawal->amount, 2) . " for {$withdrawal->user->name} was approved successfully.");
+        return back()->with('success', "✅ Payout #WTH-{$withdrawal->id} of ৳" . number_format($withdrawal->amount, 2) . " for {$withdrawal->user->name} was approved and disbursed successfully.");
     }
 
     /**
-     * Reject a creator payout request, log reason, and automatically refund funds to their wallet.
+     * Reject a creator payout request, release the pending hold on their wallet balance, and notify the user.
      */
     public function rejectWithdrawal(Request $request, int|string $id): RedirectResponse
     {
@@ -214,50 +245,44 @@ class AdminFinanceController extends Controller
                 'note' => $reason,
             ]);
 
-            // Refund balance to creator's wallet
-            $seller = $withdrawal->user;
-            $wallet = $seller->wallet ?? Wallet::firstOrCreate(['user_id' => $seller->id], ['balance' => 0.00]);
-            $wallet->increment('balance', $withdrawal->amount);
-
-            if (Schema::hasColumn('users', 'balance')) {
-                $seller->update(['balance' => $wallet->balance]);
-            }
-
-            // Mark original pending transaction as rejected
+            // Notice: Funds were NEVER deducted on request submission, so rejecting simply releases the held pending amount!
+            // No manual refund transaction needed because funds remained in the user's wallet.
             $origTx = WalletTransaction::where('user_id', $withdrawal->user_id)
-                ->where('type', 'withdrawal')
-                ->where('status', 'pending')
-                ->where('amount', $withdrawal->amount)
+                ->whereIn('type', ['withdrawal', 'payout'])
+                ->where(function ($q) use ($withdrawal) {
+                    $q->where('reference_id', $withdrawal->id)
+                      ->orWhere('description', 'like', "%#WTH-{$withdrawal->id}%");
+                })
                 ->latest()
                 ->first();
 
-            if ($origTx) {
-                $origTx->update(['status' => 'rejected']);
+            if (!$origTx) {
+                $origTx = WalletTransaction::where('user_id', $withdrawal->user_id)
+                    ->whereIn('type', ['withdrawal', 'payout'])
+                    ->where('status', 'pending')
+                    ->where('amount', $withdrawal->amount)
+                    ->latest()
+                    ->first();
             }
 
-            // Create refund transaction in wallet ledger
-            WalletTransaction::create([
-                'wallet_id' => $wallet->id,
-                'user_id' => $seller->id,
-                'type' => 'refund',
-                'amount' => $withdrawal->amount,
-                'credits_transacted' => 0,
-                'balance_after' => $wallet->balance,
-                'description' => "Refund for rejected payout #WTH-{$withdrawal->id}: {$reason}",
-                'status' => 'completed',
-            ]);
+            if ($origTx) {
+                $origTx->update([
+                    'status' => 'rejected',
+                    'description' => $origTx->description . " | Declined: {$reason}",
+                ]);
+            }
 
-            // Notify creator
+            // Notify user
             Notification::send(
                 $withdrawal->user_id,
                 'Withdrawal Request Declined',
-                "Your payout request #WTH-{$withdrawal->id} for ৳" . number_format($withdrawal->amount, 2) . " was declined ({$reason}). The full amount of ৳" . number_format($withdrawal->amount, 2) . " has been refunded back to your wallet.",
+                "Your payout request #WTH-{$withdrawal->id} of ৳" . number_format($withdrawal->amount, 2) . " was declined: {$reason}. The pending hold on your wallet balance has been released.",
                 'finance',
-                route('seller.payouts.index')
+                route('wallet.index')
             );
         });
 
-        return back()->with('success', "⚠️ Payout #WTH-{$withdrawal->id} rejected. ৳" . number_format($withdrawal->amount, 2) . " was refunded to {$withdrawal->user->name}'s wallet.");
+        return back()->with('success', "⚠️ Payout #WTH-{$withdrawal->id} of ৳" . number_format($withdrawal->amount, 2) . " for {$withdrawal->user->name} was rejected. The pending hold on their wallet balance has been released.");
     }
 
     /**

@@ -284,6 +284,13 @@
                         <span class="display-4 fw-extrabold text-white">{{ number_format($wallet->balance ?? auth()->user()->balance ?? 0, 2) }}</span>
                         <span class="fs-4 fw-bold text-purple-200">BDT</span>
                     </div>
+
+                    @if(isset($pendingPayoutsTotal) && $pendingPayoutsTotal > 0)
+                        <div class="mt-2 text-xs text-amber-300 font-medium flex items-center gap-1.5 bg-amber-950/40 border border-amber-500/30 px-3 py-1.5 rounded-lg w-fit">
+                            <i class="bi bi-hourglass-split text-amber-400"></i>
+                            <span>৳{{ number_format($pendingPayoutsTotal, 2) }} held in pending payout (Available to withdraw: ৳{{ number_format($availableWithdrawable ?? max(0, ($wallet->balance ?? 0) - $pendingPayoutsTotal), 2) }})</span>
+                        </div>
+                    @endif
                 </div>
 
                 <!-- Primary Action Buttons -->
@@ -459,6 +466,11 @@
                                             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200 shadow-xs">
                                                 <i class="bi bi-clock-history text-amber-500"></i>
                                                 <span>Pending Verification</span>
+                                            </span>
+                                        @elseif(in_array($tx->type, ['withdrawal', 'payout']) && $tx->status === 'pending')
+                                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200 shadow-xs">
+                                                <i class="bi bi-clock-history text-amber-500"></i>
+                                                <span>PENDING APPROVAL</span>
                                             </span>
                                         @elseif($tx->status === 'completed' || $tx->status === 'approved')
                                             <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -720,14 +732,20 @@
                 <!-- Creator Balance Summary -->
                 <div class="p-3.5 rounded-4 mb-4" style="background: #f8fafc; border: 1px solid #e2e8f0;">
                     <div class="d-flex align-items-center justify-content-between mb-1">
-                        <span class="extra-small text-slate-400 fw-bold text-uppercase tracking-wider">Available Royalty Earnings</span>
+                        <span class="extra-small text-slate-500 fw-bold text-uppercase tracking-wider">Available Withdrawable Balance</span>
                         <span class="badge bg-indigo-900 text-indigo-300 extra-small">Minimum ৳500.00</span>
                     </div>
                     <div class="font-monospace fw-bold text-[#121826] fs-4">
-                        ৳{{ number_format($earningsBalance > 0 ? $earningsBalance : ($wallet->balance ?? 0), 2) }} BDT
+                        ৳{{ number_format($availableWithdrawable ?? max(0, ($balance ?? 0) - ($pendingPayoutsTotal ?? 0)), 2) }} BDT
                     </div>
-                    <div class="extra-small text-slate-400 mt-1">
-                        Payouts are processed within 24–48 business hours with 0% platform withdrawal fee.
+                    @if(isset($pendingPayoutsTotal) && $pendingPayoutsTotal > 0)
+                        <div class="extra-small text-amber-600 font-semibold mt-1 d-flex align-items-center gap-1">
+                            <i class="bi bi-hourglass-split"></i>
+                            <span>৳{{ number_format($pendingPayoutsTotal, 2) }} currently held in pending payout approvals.</span>
+                        </div>
+                    @endif
+                    <div class="extra-small text-slate-500 mt-1">
+                        Payouts require Admin approval and are disbursed within 24–48 business hours with 0% platform withdrawal fee.
                     </div>
                 </div>
 
@@ -747,8 +765,9 @@
                                    class="form-control form-control-wallet font-monospace fw-bold" 
                                    required 
                                    min="500" 
+                                   max="{{ $availableWithdrawable ?? 100000 }}"
                                    step="10" 
-                                   value="{{ max(500, min(1000, $earningsBalance > 0 ? $earningsBalance : ($wallet->balance ?? 500))) }}" 
+                                   value="{{ max(500, min(1000, $availableWithdrawable ?? 500)) }}" 
                                    placeholder="Minimum ৳500">
                         </div>
                     </div>

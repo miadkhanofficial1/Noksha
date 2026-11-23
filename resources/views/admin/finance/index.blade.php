@@ -434,16 +434,16 @@
                                 <!-- Quick Actions -->
                                 <td class="px-5 py-4 text-right">
                                     <div class="flex items-center justify-end gap-2">
-                                        <!-- Approve Form -->
-                                        <form method="POST" action="{{ route('admin.finance.approveWithdrawal', $payout->id) }}" onsubmit="return confirm('Are you sure you want to approve and mark payout #WTH-{{ $payout->id }} for ৳{{ number_format($payout->amount, 2) }} as disbursed?');">
+                                        <!-- Approve & Mark Paid Form -->
+                                        <form method="POST" action="{{ route('admin.finance.approveWithdrawal', $payout->id) }}" onsubmit="return confirm('Are you sure you want to approve payout #WTH-{{ $payout->id }} and permanently deduct ৳{{ number_format($payout->amount, 2) }} from {{ addslashes($payout->user->name ?? 'User') }}\'s wallet balance? This marks the payout as completed.');">
                                             @csrf
-                                            <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-all cursor-pointer">
+                                            <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#10b981] hover:bg-[#059669] text-white shadow-sm transition-all cursor-pointer">
                                                 <i class="bi bi-check-lg"></i>
-                                                <span>Approve</span>
+                                                <span>Approve & Mark Paid</span>
                                             </button>
                                         </form>
 
-                                        <!-- Reject & Refund Modal Trigger -->
+                                        <!-- Reject Payout Modal Trigger -->
                                         <button type="button" @click="openReject({
                                             id: {{ $payout->id }},
                                             amount: '{{ number_format($payout->amount, 2) }}',
@@ -451,9 +451,9 @@
                                             method: '{{ strtoupper($payout->payment_method) }}',
                                             account: '{{ addslashes($payout->account_details) }}',
                                             url: '{{ route('admin.finance.rejectWithdrawal', $payout->id) }}'
-                                        })" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 transition-all cursor-pointer">
-                                            <i class="bi bi-arrow-counterclockwise"></i>
-                                            <span>Reject & Refund</span>
+                                        })" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition-all cursor-pointer">
+                                            <i class="bi bi-x-circle"></i>
+                                            <span>Reject Payout</span>
                                         </button>
                                     </div>
                                 </td>
@@ -663,8 +663,8 @@
             <!-- Modal Header -->
             <div class="px-6 py-4 border-b border-rose-100 flex items-center justify-between bg-rose-50">
                 <div class="flex items-center gap-2.5 text-rose-700">
-                    <i class="bi bi-arrow-counterclockwise text-lg"></i>
-                    <h3 class="font-bold text-base text-rose-950">Reject Payout & Auto-Refund</h3>
+                    <i class="bi bi-x-circle text-lg"></i>
+                    <h3 class="font-bold text-base text-rose-950">Decline Payout Request</h3>
                 </div>
                 <button type="button" @click="rejectModal = false" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
                     <i class="bi bi-x-lg"></i>
@@ -683,8 +683,8 @@
                             <span class="font-bold text-[#121826]" x-text="selectedWithdrawal.user_name"></span>
                         </div>
                         <div class="flex justify-between text-slate-600">
-                            <span>Amount to Refund:</span>
-                            <span class="font-bold text-emerald-600 font-mono" x-text="'৳' + selectedWithdrawal.amount"></span>
+                            <span>Requested Amount:</span>
+                            <span class="font-bold text-rose-600 font-mono" x-text="'৳' + selectedWithdrawal.amount"></span>
                         </div>
                         <div class="flex justify-between text-slate-600">
                             <span>Target Method:</span>
@@ -695,7 +695,7 @@
                     <!-- Safety Explanation Alert -->
                     <div class="p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-start gap-2">
                         <i class="bi bi-info-circle-fill text-amber-600 mt-0.5"></i>
-                        <span>The requested ৳<span x-text="selectedWithdrawal.amount"></span> will be immediately returned into the creator's wallet balance with an audit log.</span>
+                        <span>Declining this request will mark the payout as rejected. The pending hold on the user's wallet balance will be released immediately without deducting funds.</span>
                     </div>
 
                     <!-- Rejection Reason Input -->
@@ -730,8 +730,8 @@
                             Cancel
                         </button>
                         <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition-all flex items-center gap-1.5">
-                            <i class="bi bi-arrow-counterclockwise"></i>
-                            <span>Confirm Rejection & Refund</span>
+                            <i class="bi bi-x-circle"></i>
+                            <span>Confirm Rejection (Release Hold)</span>
                         </button>
                     </div>
                 </form>
