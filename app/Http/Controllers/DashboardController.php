@@ -371,8 +371,7 @@ class DashboardController extends Controller
 
         $user->update(['active_mode' => $targetMode]);
 
-        $modeLabel = ($targetMode === 'seller') ? 'Contributor Mode' : 'Buyer Mode';
-        return redirect()->back()->with('success', "Switched to {$modeLabel} successfully.");
+        return redirect()->back();
     }
 
     /**

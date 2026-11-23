@@ -209,17 +209,6 @@
             <div class="flex items-center gap-3 flex-wrap">
                 <span class="text-xs font-medium text-slate-500 hidden sm:inline-block">Member since {{ $user->created_at->format('M Y') }}</span>
 
-                @if($user->isApprovedContributor())
-                    <form action="{{ route('user.switch-mode') }}" method="POST" class="inline-block m-0 p-0">
-                        @csrf
-                        <input type="hidden" name="mode" value="{{ $user->isSellerMode() ? 'buyer' : 'seller' }}">
-                        <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold {{ $user->isSellerMode() ? 'bg-[#f47402]/10 text-[#f47402] border border-[#f47402]/30 hover:bg-[#f47402]/20' : 'bg-[#20165c]/10 text-[#20165c] border border-[#20165c]/30 hover:bg-[#20165c]/20' }} transition-all shadow-sm cursor-pointer" title="Toggle between Buyer and Seller modes">
-                            <svg class="w-3.5 h-3.5 shrink-0" width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
-                            <span>{{ $user->isSellerMode() ? 'Switch to Buyer Mode' : 'Switch to Contributor Mode' }}</span>
-                        </button>
-                    </form>
-                @endif
-
                 <button type="button" onclick="openUploadGuidelinesModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-[#20165c]/20 text-[#20165c] hover:bg-[#20165c]/5 transition-all shadow-xs cursor-pointer" title="View Noksha Creator Guidelines">
                     <svg class="w-4 h-4 shrink-0 text-[#20165c]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
                     <span>Creator Guidelines</span>
@@ -352,7 +341,7 @@
                                 <span>৳{{ number_format(auth()->user()->wallet?->balance ?? 0, 2) }}</span>
                                 <span class="text-sm font-semibold text-white/70 font-sans">BDT</span>
                             </div>
-                            @if($user->isApprovedContributor() && $user->isSellerMode())
+                            @if($user->isApprovedContributor())
                                 <div class="mt-2.5 text-xs text-white/80 flex items-center gap-2.5 flex-wrap">
                                     <span>Royalty Earnings: <strong class="text-amber-300 font-semibold">৳{{ number_format($user->earnings_balance ?? 0, 2) }}</strong></span>
                                     <span>•</span>
@@ -376,7 +365,7 @@
                             <span>Add Funds / Deposit</span>
                         </a>
 
-                        @if($user->isApprovedContributor() && $user->isSellerMode())
+                        @if($user->isApprovedContributor())
                             <a href="{{ route('seller.payouts') }}" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs border border-white/20 transition-all">
                                 <i class="bi bi-cash-stack"></i>
                                 <span>Request Payout</span>
@@ -457,14 +446,14 @@
                                 </div>
                                 <div>
                                     <h4 class="text-sm font-bold text-[#121826] mb-0">
-                                        @if($user->isApprovedContributor() && $user->isSellerMode())
+                                        @if($user->isApprovedContributor())
                                             Creator Studio & KYC
                                         @else
                                             Asset Downloads Library
                                         @endif
                                     </h4>
                                     <span class="text-[11px] text-slate-500">
-                                        @if($user->isApprovedContributor() && $user->isSellerMode())
+                                        @if($user->isApprovedContributor())
                                             Approved portfolio metrics
                                         @else
                                             Instant cloud file access
@@ -485,7 +474,7 @@
 
                         <!-- Mini metrics -->
                         <div class="grid grid-cols-2 gap-3 my-4">
-                            @if($user->isApprovedContributor() && $user->isSellerMode())
+                            @if($user->isApprovedContributor())
                                 <div class="p-3 bg-slate-50 rounded-2xl border border-slate-100">
                                     <span class="text-slate-500 text-[10px] uppercase font-bold tracking-wider block">Live Assets</span>
                                     <span class="text-2xl font-black text-[#121826] mt-1 block">
@@ -515,7 +504,7 @@
                         </div>
                     </div>
 
-                    @if($user->isApprovedContributor() && $user->isSellerMode())
+                    @if($user->isApprovedContributor())
                         <button type="button" onclick="switchDashboardTab('pane-upload')" class="w-full py-2.5 rounded-xl text-xs font-bold text-white bg-[#20165c] hover:bg-[#181045] transition shadow-sm text-center cursor-pointer">
                             + Upload New Creative Asset
                         </button>
@@ -1205,16 +1194,6 @@
                                 <svg class="w-4 h-4 shrink-0 text-[#20165c]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
                                 <span>Upload Guidelines</span>
                             </button>
-                            @if(!$user->isSellerMode())
-                                <form action="{{ route('user.switch-mode') }}" method="POST" class="m-0 p-0">
-                                    @csrf
-                                    <input type="hidden" name="mode" value="seller">
-                                    <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#f47402]/10 text-[#f47402] border border-[#f47402]/30 hover:bg-[#f47402]/20 transition-all cursor-pointer">
-                                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
-                                        <span>Switch to Contributor Mode</span>
-                                    </button>
-                                </form>
-                            @endif
                         </div>
                     </div>
 

@@ -518,23 +518,14 @@
                                 <!-- Contributor Mode Switcher / KYC Status Actions -->
                                 @if($user->contributor_status === 'approved')
                                     <li class="px-2 py-1">
-                                        <form action="{{ route('user.switch-mode') }}" method="POST" class="m-0">
-                                            @csrf
-                                            <input type="hidden" name="mode" value="{{ $user->active_mode === 'seller' ? 'buyer' : 'seller' }}">
-                                            <button type="submit" class="dropdown-item py-2 rounded-3 d-flex align-items-center justify-content-between text-decoration-none border-0 {{ $user->active_mode === 'seller' ? 'bg-success bg-opacity-10 text-success fw-bold' : 'bg-primary bg-opacity-10 text-primary fw-bold' }}" title="Click to switch dashboard mode">
-                                                <span class="d-inline-flex align-items-center gap-2 small">
-                                                    <i class="bi bi-arrow-left-right"></i>
-                                                    @if($user->active_mode === 'seller')
-                                                        <span>Switch to Buyer Mode</span>
-                                                    @else
-                                                        <span>Switch to Contributor Mode</span>
-                                                    @endif
-                                                </span>
-                                                <span class="badge {{ $user->active_mode === 'seller' ? 'bg-success text-white' : 'bg-primary text-white' }} extra-small px-2 py-0.5">
-                                                    {{ $user->active_mode === 'seller' ? 'Seller Active' : 'Buyer Active' }}
-                                                </span>
-                                            </button>
-                                        </form>
+                                        <div class="px-2.5 py-1.5 bg-emerald-50 dark:bg-emerald-950/30 rounded-3 border border-emerald-200 dark:border-emerald-800/40 d-flex align-items-center justify-content-between">
+                                            <span class="d-inline-flex align-items-center gap-1.5 extra-small fw-semibold text-emerald-700 dark:text-emerald-300">
+                                                <i class="bi bi-patch-check-fill text-emerald-500"></i> Verified Contributor
+                                            </span>
+                                            <a href="{{ route('dashboard', ['tab' => 'assets']) }}" class="extra-small fw-bold text-emerald-600 hover:text-emerald-700 text-decoration-none">
+                                                Studio &rarr;
+                                            </a>
+                                        </div>
                                     </li>
                                     <li><hr class="dropdown-divider my-1 border-slate-200 dark:border-slate-700"></li>
                                 @elseif($user->contributor_status === 'pending')
@@ -578,7 +569,7 @@
                                 <!-- Dashboard Link -->
                                 <li>
                                     <a class="dropdown-item small py-2 fw-semibold" href="{{ route('dashboard') }}">
-                                        <i class="bi bi-speedometer2 me-2 text-primary"></i> {{ $user->isApprovedContributor() ? __('app.dashboard') : 'Dashboard (Buyer View)' }}
+                                        <i class="bi bi-speedometer2 me-2 text-primary"></i> {{ __('app.dashboard') }}
                                     </a>
                                 </li>
 
@@ -597,15 +588,22 @@
                                     </a>
                                 </li>
 
-                                @if($user->isApprovedContributor() && $user->isSellerMode())
-                                    <!-- Creator Studio / Upload Asset (Contributor Mode Only) -->
+                                @if($user->isApprovedContributor())
+                                    <!-- Contributor My Assets -->
+                                    <li>
+                                        <a class="dropdown-item small py-2 fw-semibold text-primary" href="{{ route('dashboard', ['tab' => 'assets']) }}">
+                                            <i class="bi bi-collection-play me-2 text-primary"></i> My Uploaded Assets
+                                        </a>
+                                    </li>
+
+                                    <!-- Creator Studio / Upload Asset -->
                                     <li>
                                         <a class="dropdown-item small py-2 fw-semibold text-amber-500" href="{{ route('dashboard', ['tab' => 'upload']) }}">
                                             <i class="bi bi-cloud-arrow-up-fill me-2 text-amber-500"></i> Creator Studio (Upload Asset)
                                         </a>
                                     </li>
 
-                                    <!-- Seller Earnings & Payouts (Contributor Mode Only) -->
+                                    <!-- Seller Earnings & Payouts -->
                                     <li>
                                         <a class="dropdown-item small py-2 fw-semibold" href="{{ route('seller.payouts') }}">
                                             <i class="bi bi-cash-stack me-2 text-emerald-500"></i> Seller Earnings & Payouts
@@ -802,24 +800,15 @@
                         </form>
                     @else
                         @if($user->isApprovedContributor())
-                            <form action="{{ route('user.switch-mode') }}" method="POST" class="mb-2">
-                                @csrf
-                                <input type="hidden" name="mode" value="{{ $user->active_mode === 'seller' ? 'buyer' : 'seller' }}">
-                                <button type="submit" class="btn btn-sm w-100 rounded-3 py-2 fw-bold d-flex align-items-center justify-content-between {{ $user->active_mode === 'seller' ? 'btn-outline-success' : 'btn-outline-primary' }}">
-                                    <span><i class="bi bi-arrow-left-right me-1.5"></i> {{ $user->active_mode === 'seller' ? 'Switch to Buyer Mode' : 'Switch to Contributor Mode' }}</span>
-                                    <span class="badge {{ $user->active_mode === 'seller' ? 'bg-success text-white' : 'bg-primary text-white' }} extra-small">
-                                        {{ $user->active_mode === 'seller' ? 'Seller' : 'Buyer' }}
-                                    </span>
-                                </button>
-                            </form>
-                            @if($user->isSellerMode())
-                                <a class="nav-link-custom text-primary" href="{{ route('dashboard', ['tab' => 'upload']) }}">
-                                    <i class="bi bi-cloud-arrow-up-fill me-2 text-amber-500"></i> Creator Studio (Upload)
-                                </a>
-                                <a class="nav-link-custom text-success" href="{{ route('seller.payouts') }}">
-                                    <i class="bi bi-cash-stack me-2 text-emerald-500"></i> Seller Earnings & Payouts
-                                </a>
-                            @endif
+                            <a class="nav-link-custom text-primary" href="{{ route('dashboard', ['tab' => 'assets']) }}">
+                                <i class="bi bi-collection-play me-2 text-primary"></i> My Uploaded Assets
+                            </a>
+                            <a class="nav-link-custom text-primary" href="{{ route('dashboard', ['tab' => 'upload']) }}">
+                                <i class="bi bi-cloud-arrow-up-fill me-2 text-amber-500"></i> Creator Studio (Upload)
+                            </a>
+                            <a class="nav-link-custom text-success" href="{{ route('seller.payouts') }}">
+                                <i class="bi bi-cash-stack me-2 text-emerald-500"></i> Seller Earnings & Payouts
+                            </a>
                         @elseif($user->contributor_status === 'pending')
                             <div class="p-2.5 bg-warning bg-opacity-10 border border-warning border-opacity-25 rounded-3 mb-2 d-flex align-items-center gap-2">
                                 <i class="bi bi-hourglass-split text-warning"></i>

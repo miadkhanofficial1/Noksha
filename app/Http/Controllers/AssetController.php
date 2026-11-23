@@ -169,7 +169,7 @@ class AssetController extends Controller
             );
         }
 
-        return redirect()->route('dashboard', ['mode' => 'seller', 'tab' => 'designs'])
+        return redirect()->to(route('dashboard') . '#assets')
             ->with('success', '✨ Your design was uploaded, packaged, and published successfully!');
     }
 
