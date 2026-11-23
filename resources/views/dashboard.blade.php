@@ -1491,16 +1491,30 @@ function openEditAssetModal(asset) {
     var modalTitleEl = document.getElementById('editAssetModalTitle');
     if (modalTitleEl) modalTitleEl.textContent = 'Edit: ' + (asset.title || 'Digital Asset');
     var modal = document.getElementById('editAssetModal');
-    if (modal) modal.style.display = 'flex';
+    if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        modal.style.removeProperty('display');
+        modal.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    }
 }
 
 function closeEditAssetModal() {
     var modal = document.getElementById('editAssetModal');
-    if (modal) modal.style.display = 'none';
+    if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        modal.style.display = 'none';
+        modal.style.setProperty('display', 'none', 'important');
+    }
+    document.body.style.overflow = '';
+    var form = document.getElementById('editAssetForm');
+    if (form) form.reset();
 }
 
 window.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape') {
+    if (e.key === 'Escape' || e.keyCode === 27) {
         closeEditAssetModal();
     }
 });
@@ -1532,7 +1546,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <!-- ========================================== -->
 <!-- EDIT ASSET MODAL                           -->
 <!-- ========================================== -->
-<div id="editAssetModal" class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" style="display: none;" onclick="closeEditAssetModal()">
+<div id="editAssetModal" class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4" style="display: none !important;" onclick="closeEditAssetModal()">
     <div class="relative bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-slate-200 my-8" onclick="event.stopPropagation()">
         <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
             <div>
