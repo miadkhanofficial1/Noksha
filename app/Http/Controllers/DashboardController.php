@@ -61,9 +61,10 @@ class DashboardController extends Controller
         // 2. CONTRIBUTOR / SELLER STUDIO DATA
         // ==========================================
         $contributorResources = Resource::where('user_id', $user->id)
-            ->with('category')
+            ->with(['category', 'orderItems.order'])
             ->latest()
             ->get();
+        $myAssets = $contributorResources;
 
         $totalResources = $contributorResources->count();
         $totalDownloads = (int) $contributorResources->sum('downloads');
@@ -196,7 +197,8 @@ class DashboardController extends Controller
             'creatorServices',
             'creatorServicesCount',
             'hiredServices',
-            'hiredServicesCount'
+            'hiredServicesCount',
+            'myAssets'
         ));
     }
 
@@ -269,6 +271,72 @@ class DashboardController extends Controller
     }
 
     /**
+     * Update an existing digital asset owned by the authenticated contributor.
+     */
+    public function updateResource(Request $request, Resource $resource): RedirectResponse
+    {
+        if ($resource->user_id !== auth()->id()) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        $request->validate([
+            'title' => 'required|string|max:255',
+            'price' => 'required|numeric|min:0',
+            'category_id' => 'nullable|exists:categories,id',
+            'category' => 'nullable|string',
+            'description' => 'nullable|string',
+            'tags' => 'nullable|string',
+            'cover_image' => 'nullable|file|mimes:jpeg,png,webp,jpg|max:5120',
+            'source_file' => 'nullable|file|max:102400',
+        ]);
+
+        $resource->title = $request->title;
+        $resource->price = (float) $request->price;
+        $resource->is_paid = $resource->price > 0;
+
+        if ($request->filled('category_id')) {
+            $resource->category_id = $request->category_id;
+        } elseif ($request->filled('category')) {
+            $resource->category = $request->category;
+        }
+
+        if ($request->has('description')) {
+            $resource->description = $request->description;
+        }
+
+        if ($request->has('tags')) {
+            $resource->tags = $request->tags;
+        }
+
+        // Replace Cover Image if uploaded
+        if ($request->hasFile('cover_image')) {
+            $coverPath = $request->file('cover_image')->store('resources/previews', 'public');
+            $resource->preview_image = $coverPath;
+            $resource->thumbnail_path = $coverPath;
+        }
+
+        // Replace Source File if uploaded
+        if ($request->hasFile('source_file')) {
+            $sourceFile = $request->file('source_file');
+            $ext = strtolower($sourceFile->getClientOriginalExtension());
+            $allowed = ['psd', 'ai', 'fig', 'eps', 'svg', 'zip'];
+            if (!in_array($ext, $allowed)) {
+                return redirect()->to(route('dashboard') . '#assets')
+                    ->with('error', 'Source file must be one of: .PSD, .AI, .FIG, .EPS, .SVG, or .ZIP.');
+            }
+            $sourcePath = $sourceFile->store('resources/source_files', 'public');
+            $resource->source_file_path = $sourcePath;
+            $resource->file_path = $sourcePath;
+            $resource->file_type = strtoupper($ext);
+        }
+
+        $resource->save();
+
+        return redirect()->to(route('dashboard') . '#assets')
+            ->with('success', 'Asset "' . $resource->title . '" updated successfully!');
+    }
+
+    /**
      * Delete a design resource owned by the authenticated contributor.
      */
     public function destroyResource(Resource $resource): RedirectResponse
@@ -277,10 +345,11 @@ class DashboardController extends Controller
             abort(403, 'Unauthorized action.');
         }
 
+        $title = $resource->title;
         $resource->delete();
 
-        return redirect()->to(route('dashboard') . '#designs')
-            ->with('success', 'Design deleted successfully from your portfolio.');
+        return redirect()->to(route('dashboard') . '#assets')
+            ->with('success', 'Asset "' . $title . '" deleted successfully from your portfolio.');
     }
 
     /**

@@ -281,6 +281,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/creator/assets', [AssetController::class, 'store'])->name('creator.assets.store');
         Route::post('/templates', [TemplateController::class, 'store'])->name('templates.store');
         Route::post('/seller/payout/request', [DashboardController::class, 'requestPayout'])->name('seller.payout.request');
+        Route::put('/seller/resource/{resource}', [DashboardController::class, 'updateResource'])->name('seller.resource.update');
         Route::delete('/seller/resource/{resource}', [DashboardController::class, 'destroyResource'])->name('seller.resource.destroy');
         Route::post('/seller/payouts/withdraw', [PayoutController::class, 'requestWithdrawal'])->name('seller.payouts.withdraw');
         Route::get('/creator/guidelines/download', [ResourceController::class, 'downloadGuidelines'])->name('guidelines.download-pdf');

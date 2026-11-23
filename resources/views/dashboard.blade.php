@@ -220,13 +220,13 @@
                     </form>
                 @endif
 
-                <button type="button" onclick="openUploadGuidelinesModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-[#20165c] bg-[#20165c]/10 hover:bg-[#20165c]/15 border border-[#20165c]/30 transition-all shadow-sm cursor-pointer" title="View Noksha Creator Guidelines">
+                <button type="button" onclick="openUploadGuidelinesModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-[#20165c]/20 text-[#20165c] hover:bg-[#20165c]/5 transition-all shadow-xs cursor-pointer" title="View Noksha Creator Guidelines">
                     <svg class="w-4 h-4 shrink-0 text-[#20165c]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
-                    <span>📖 Creator Guidelines</span>
+                    <span>Creator Guidelines</span>
                 </button>
 
-                <a href="{{ route('settings.profile') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:text-[#20165c] bg-slate-50 hover:bg-slate-100 border border-slate-200 transition-all shadow-sm">
-                    <svg class="w-4 h-4 shrink-0" width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                <a href="{{ route('settings.profile') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition-all shadow-xs">
+                    <svg class="w-4 h-4 shrink-0 text-slate-600" width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                     <span>Settings</span>
                 </a>
             </div>
@@ -235,32 +235,34 @@
         <!-- ========================================== -->
         <!-- 2. NAVIGATION TABS (Horizontal Pill Bar)   -->
         <!-- ========================================== -->
-        <div class="inline-flex p-1.5 bg-slate-50 border border-slate-200 rounded-xl space-x-2 mb-8 overflow-x-auto max-w-full dash-tabs-nav">
+        <div class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap p-1.5 bg-slate-50 border border-slate-200 rounded-xl mb-8 max-w-full dash-tabs-nav">
+            {{-- 1. Overview --}}
             <button type="button" onclick="switchDashboardTab('pane-overview', this)" class="dash-tab-btn active bg-[#20165c] text-white font-medium shadow-sm px-4 py-2 rounded-lg text-sm flex items-center gap-2 cursor-pointer transition-all shrink-0" data-tab="pane-overview">
                 <svg class="w-4 h-4 shrink-0" width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
                 <span>Overview</span>
             </button>
-            <button type="button" onclick="switchDashboardTab('pane-orders', this)" class="dash-tab-btn text-slate-600 hover:text-[#20165c] hover:bg-slate-100 px-4 py-2 rounded-lg text-sm transition-all flex items-center gap-2 cursor-pointer shrink-0" data-tab="pane-orders">
-                <svg class="w-4 h-4 shrink-0" width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                <span>My Orders / Invoices</span>
-                @if(isset($ordersCount) && $ordersCount > 0)
-                    <span class="dash-tab-badge inline-flex items-center px-1.5 py-0.5 rounded-full text-xs font-semibold bg-slate-200 text-slate-700">{{ $ordersCount }}</span>
-                @endif
-            </button>
-            <button type="button" onclick="switchDashboardTab('pane-hired-services', this)" class="dash-tab-btn text-slate-600 hover:text-[#20165c] hover:bg-slate-100 px-4 py-2 rounded-lg text-sm transition-all flex items-center gap-2 cursor-pointer shrink-0" data-tab="pane-hired-services">
-                <svg class="w-4 h-4 shrink-0" width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-                <span>My Hired Services</span>
-                @if(isset($hiredServicesCount) && $hiredServicesCount > 0)
-                    <span class="dash-tab-badge inline-flex items-center px-1.5 py-0.5 rounded-full text-xs font-semibold bg-slate-200 text-slate-700 font-bold">{{ $hiredServicesCount }}</span>
-                @endif
-            </button>
-            <button type="button" onclick="switchDashboardTab('pane-downloads', this)" class="dash-tab-btn text-slate-600 hover:text-[#20165c] hover:bg-slate-100 px-4 py-2 rounded-lg text-sm transition-all flex items-center gap-2 cursor-pointer shrink-0" data-tab="pane-downloads">
-                <svg class="w-4 h-4 shrink-0" width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                <span>My Downloads</span>
-                @if(isset($downloadsCount) && $downloadsCount > 0)
-                    <span class="dash-tab-badge inline-flex items-center px-1.5 py-0.5 rounded-full text-xs font-semibold bg-slate-200 text-slate-700">{{ $downloadsCount }}</span>
-                @endif
-            </button>
+
+            {{-- 2. Assets (New tab for Contributors) --}}
+            @if($user->isApprovedContributor())
+                <button type="button" onclick="switchDashboardTab('pane-assets', this)" class="dash-tab-btn text-slate-600 hover:text-[#20165c] hover:bg-slate-100 px-4 py-2 rounded-lg text-sm transition-all flex items-center gap-2 cursor-pointer shrink-0" data-tab="pane-assets">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    <span>Assets</span>
+                    @if(isset($totalResources) && $totalResources > 0)
+                        <span class="dash-tab-badge inline-flex items-center px-1.5 py-0.5 rounded-full text-xs font-semibold bg-slate-200 text-slate-700">{{ $totalResources }}</span>
+                    @endif
+                </button>
+            @endif
+
+            {{-- 3. Services (For Contributors) --}}
+            @if($user->isApprovedContributor())
+                <button type="button" onclick="switchDashboardTab('pane-services', this)" class="dash-tab-btn text-slate-600 hover:text-[#20165c] hover:bg-slate-100 px-4 py-2 rounded-lg text-sm transition-all flex items-center gap-2 cursor-pointer shrink-0" data-tab="pane-services">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                    <span>Services</span>
+                    <span class="dash-tab-badge inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-[#20165c]">{{ $creatorServicesCount ?? 0 }}/5</span>
+                </button>
+            @endif
+
+            {{-- 4. Wishlist --}}
             <button type="button" onclick="switchDashboardTab('pane-wishlist', this)" class="dash-tab-btn text-slate-600 hover:text-[#20165c] hover:bg-slate-100 px-4 py-2 rounded-lg text-sm transition-all flex items-center gap-2 cursor-pointer shrink-0" data-tab="pane-wishlist">
                 <svg class="w-4 h-4 shrink-0" width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
                 <span>Wishlist</span>
@@ -269,13 +271,26 @@
                 @endif
             </button>
 
-            @if($user->isApprovedContributor() && $user->isSellerMode())
-                <button type="button" onclick="switchDashboardTab('pane-services', this)" class="dash-tab-btn text-slate-600 hover:text-[#20165c] hover:bg-slate-100 px-4 py-2 rounded-lg text-sm transition-all flex items-center gap-2 cursor-pointer shrink-0" data-tab="pane-services">
-                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-                    <span>My Services</span>
-                    <span class="dash-tab-badge inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-[#20165c]">{{ $creatorServicesCount ?? 0 }}/5</span>
-                </button>
+            {{-- 5. Downloads --}}
+            <button type="button" onclick="switchDashboardTab('pane-downloads', this)" class="dash-tab-btn text-slate-600 hover:text-[#20165c] hover:bg-slate-100 px-4 py-2 rounded-lg text-sm transition-all flex items-center gap-2 cursor-pointer shrink-0" data-tab="pane-downloads">
+                <svg class="w-4 h-4 shrink-0" width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                <span>Downloads</span>
+                @if(isset($downloadsCount) && $downloadsCount > 0)
+                    <span class="dash-tab-badge inline-flex items-center px-1.5 py-0.5 rounded-full text-xs font-semibold bg-slate-200 text-slate-700">{{ $downloadsCount }}</span>
+                @endif
+            </button>
 
+            {{-- 6. Hired Services --}}
+            <button type="button" onclick="switchDashboardTab('pane-hired-services', this)" class="dash-tab-btn text-slate-600 hover:text-[#20165c] hover:bg-slate-100 px-4 py-2 rounded-lg text-sm transition-all flex items-center gap-2 cursor-pointer shrink-0" data-tab="pane-hired-services">
+                <svg class="w-4 h-4 shrink-0" width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                <span>Hired Services</span>
+                @if(isset($hiredServicesCount) && $hiredServicesCount > 0)
+                    <span class="dash-tab-badge inline-flex items-center px-1.5 py-0.5 rounded-full text-xs font-semibold bg-slate-200 text-slate-700 font-bold">{{ $hiredServicesCount }}</span>
+                @endif
+            </button>
+
+            {{-- 7. Upload Asset --}}
+            @if($user->isApprovedContributor())
                 <button type="button" onclick="switchDashboardTab('pane-upload', this)" class="dash-tab-btn text-slate-600 hover:text-[#20165c] hover:bg-slate-100 px-4 py-2 rounded-lg text-sm transition-all flex items-center gap-2 cursor-pointer shrink-0" data-tab="pane-upload">
                     <svg class="w-4 h-4 shrink-0" width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
                     <span>Upload Asset</span>
@@ -298,6 +313,15 @@
                     <span>Become a Contributor</span>
                 </button>
             @endif
+
+            {{-- 8. My Orders / Invoices --}}
+            <button type="button" onclick="switchDashboardTab('pane-orders', this)" class="dash-tab-btn text-slate-600 hover:text-[#20165c] hover:bg-slate-100 px-4 py-2 rounded-lg text-sm transition-all flex items-center gap-2 cursor-pointer shrink-0" data-tab="pane-orders">
+                <svg class="w-4 h-4 shrink-0" width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                <span>My Orders / Invoices</span>
+                @if(isset($ordersCount) && $ordersCount > 0)
+                    <span class="dash-tab-badge inline-flex items-center px-1.5 py-0.5 rounded-full text-xs font-semibold bg-slate-200 text-slate-700">{{ $ordersCount }}</span>
+                @endif
+            </button>
         </div>
 
         <!-- ========================================== -->
@@ -329,10 +353,13 @@
                                 <span class="text-sm font-semibold text-white/70 font-sans">BDT</span>
                             </div>
                             @if($user->isApprovedContributor() && $user->isSellerMode())
-                                <div class="mt-2 text-xs text-white/80 flex items-center gap-2">
-                                    <span>Royalty Earnings: <strong class="text-[#f47402]">৳{{ number_format($user->earnings_balance ?? 0, 2) }}</strong></span>
+                                <div class="mt-2.5 text-xs text-white/80 flex items-center gap-2.5 flex-wrap">
+                                    <span>Royalty Earnings: <strong class="text-amber-300 font-semibold">৳{{ number_format($user->earnings_balance ?? 0, 2) }}</strong></span>
                                     <span>•</span>
-                                    <span class="text-emerald-400">50% Platform Share</span>
+                                    <span class="bg-white/15 text-emerald-300 px-2.5 py-0.5 rounded-full text-xs font-medium inline-flex items-center gap-1 backdrop-blur-sm">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                                        <span>50% Creator Share</span>
+                                    </span>
                                 </div>
                             @else
                                 <div class="mt-2 text-xs text-white/70">
@@ -577,6 +604,192 @@
 
             </div>
         </div>
+
+        <!-- ========================================== -->
+        <!-- PANE: ASSETS MANAGEMENT (CREATOR ASSETS)   -->
+        <!-- ========================================== -->
+        @if($user->isApprovedContributor())
+        <div id="pane-assets" class="dash-content-pane d-none space-y-8">
+            <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+                <!-- Header -->
+                <div class="flex items-center justify-between pb-4 border-b border-slate-200 mb-6 flex-wrap gap-4">
+                    <div>
+                        <h3 class="text-base font-bold text-[#121826] flex items-center gap-2 mb-0">
+                            <svg class="w-5 h-5 shrink-0 text-[#20165c]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                            <span>My Uploaded Assets ({{ isset($myAssets) ? $myAssets->count() : ($contributorResources?->count() ?? 0) }})</span>
+                        </h3>
+                        <p class="text-xs text-slate-500 mt-1 mb-0">Manage and edit your uploaded templates, monitor downloads and royalties, or publish new assets.</p>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <button type="button" onclick="switchDashboardTab('pane-upload')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-[#20165c] hover:bg-[#181045] shadow-xs transition cursor-pointer">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                            <span>+ Upload New Asset</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Assets Table -->
+                @php
+                    $displayAssets = $myAssets ?? $contributorResources ?? collect();
+                @endphp
+
+                @if($displayAssets->count() > 0)
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm text-slate-700">
+                            <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-600 border-b border-slate-200">
+                                <tr>
+                                    <th scope="col" class="py-3 px-4">Asset</th>
+                                    <th scope="col" class="py-3 px-4">Category</th>
+                                    <th scope="col" class="py-3 px-4">Price</th>
+                                    <th scope="col" class="py-3 px-4">Status</th>
+                                    <th scope="col" class="py-3 px-4">Downloads &amp; Earnings</th>
+                                    <th scope="col" class="py-3 px-4 text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                @foreach($displayAssets as $asset)
+                                    @php
+                                        $assetEarnings = (float) $asset->orderItems
+                                            ->filter(fn($it) => $it->order && $it->order->payment_status === 'completed')
+                                            ->sum('price') * 0.50;
+                                        $thumb = $asset->preview_image ? asset('storage/' . $asset->preview_image) : null;
+                                        $statusClass = match($asset->status) {
+                                            'approved', 'published' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                                            'pending' => 'bg-amber-50 text-amber-700 border-amber-200',
+                                            'rejected' => 'bg-rose-50 text-rose-700 border-rose-200',
+                                            default => 'bg-slate-100 text-slate-700 border-slate-200'
+                                        };
+                                        $statusDot = match($asset->status) {
+                                            'approved', 'published' => 'bg-emerald-500',
+                                            'pending' => 'bg-amber-500 animate-pulse',
+                                            'rejected' => 'bg-rose-500',
+                                            default => 'bg-slate-400'
+                                        };
+                                        $statusLabel = match($asset->status) {
+                                            'approved', 'published' => 'Published',
+                                            'pending' => 'Pending Review',
+                                            'rejected' => 'Rejected',
+                                            default => ucfirst($asset->status)
+                                        };
+                                    @endphp
+                                    <tr class="hover:bg-slate-50/70 transition-colors">
+                                        <td class="py-3.5 px-4">
+                                            <div class="flex items-center gap-3 max-w-xs sm:max-w-sm">
+                                                <div class="w-12 h-12 rounded-xl bg-slate-100 border border-slate-200 overflow-hidden shrink-0 flex items-center justify-center">
+                                                    @if($thumb)
+                                                        <img src="{{ $thumb }}" alt="{{ $asset->title }}" class="w-full h-full object-cover object-center" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                                        <div class="w-full h-full flex items-center justify-center bg-purple-50 text-[#20165c] font-bold text-xs" style="display: none;">
+                                                            {{ strtoupper($asset->file_type ?? 'ZIP') }}
+                                                        </div>
+                                                    @else
+                                                        <div class="w-full h-full flex items-center justify-center bg-purple-50 text-[#20165c] font-bold text-xs">
+                                                            {{ strtoupper($asset->file_type ?? 'ZIP') }}
+                                                        </div>
+                                                    @endif
+                                                </div>
+                                                <div class="min-w-0">
+                                                    <a href="{{ route('resource.show', $asset->slug ?? $asset->id) }}" target="_blank" class="font-bold text-xs text-[#121826] hover:text-[#20165c] truncate block">
+                                                        {{ $asset->title }}
+                                                    </a>
+                                                    <div class="flex items-center gap-2 mt-0.5 text-[11px] text-slate-400 font-mono">
+                                                        <span>{{ strtoupper($asset->file_type ?? 'ZIP') }}</span>
+                                                        <span>•</span>
+                                                        <span>{{ $asset->created_at->format('M d, Y') }}</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="py-3.5 px-4">
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-700">
+                                                {{ $asset->category?->name ?? $asset->category ?? 'Design Template' }}
+                                            </span>
+                                        </td>
+                                        <td class="py-3.5 px-4">
+                                            @if($asset->is_paid && $asset->price > 0)
+                                                <span class="font-bold font-mono text-[#f47402] text-sm">৳{{ number_format($asset->price, 2) }}</span>
+                                            @else
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Free</span>
+                                            @endif
+                                        </td>
+                                        <td class="py-3.5 px-4">
+                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border {{ $statusClass }}">
+                                                <span class="w-1.5 h-1.5 rounded-full {{ $statusDot }}"></span>
+                                                <span>{{ $statusLabel }}</span>
+                                            </span>
+                                            @if($asset->status === 'rejected' && $asset->rejection_reason)
+                                                <p class="text-[10px] text-rose-600 mt-1 mb-0 max-w-xs">{{ $asset->rejection_reason }}</p>
+                                            @endif
+                                        </td>
+                                        <td class="py-3.5 px-4">
+                                            <div class="text-xs text-slate-700 space-y-0.5">
+                                                <div class="flex items-center gap-1.5">
+                                                    <i class="bi bi-cloud-arrow-down text-slate-400"></i>
+                                                    <span class="font-semibold">{{ number_format($asset->downloads ?? 0) }}</span>
+                                                    <span class="text-slate-400 text-[11px]">downloads</span>
+                                                </div>
+                                                <div class="flex items-center gap-1.5 font-mono text-[11px]">
+                                                    <span class="text-slate-400">Royalty:</span>
+                                                    <span class="font-bold text-emerald-600">৳{{ number_format($assetEarnings, 2) }}</span>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="py-3.5 px-4 text-right">
+                                            <div class="flex items-center justify-end gap-1.5 flex-wrap">
+                                                <a href="{{ route('resource.show', $asset->slug ?? $asset->id) }}" target="_blank" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:text-[#20165c] bg-slate-50 hover:bg-slate-100 border border-slate-200 transition-all shrink-0" title="View Public Asset Page">
+                                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                                                    <span>View Live</span>
+                                                </a>
+
+                                                <button type="button" 
+                                                    onclick="openEditAssetModal({{ json_encode([
+                                                        'id' => $asset->id,
+                                                        'title' => $asset->title,
+                                                        'price' => $asset->price,
+                                                        'category_id' => $asset->category_id,
+                                                        'category_name' => $asset->category?->name ?? '',
+                                                        'tags' => is_array($asset->tags) ? implode(', ', $asset->tags) : ($asset->tags ?? ''),
+                                                        'description' => $asset->description ?? '',
+                                                        'update_url' => route('seller.resource.update', $asset->id),
+                                                    ]) }})" 
+                                                    class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#20165c] bg-purple-50 hover:bg-purple-100 border border-purple-200 transition-all shrink-0 cursor-pointer" title="Edit Asset Details">
+                                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                                                    <span>Edit</span>
+                                                </button>
+
+                                                <form action="{{ route('seller.resource.destroy', $asset) }}" method="POST" class="inline m-0 p-0" onsubmit="return confirm('Are you sure you want to delete \'{{ addslashes($asset->title) }}\'? This action cannot be undone.');">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-all shrink-0 cursor-pointer" title="Delete Asset">
+                                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                                        <span>Delete</span>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @else
+                    <div class="text-center py-12 border border-dashed border-slate-200 rounded-2xl bg-slate-50/50">
+                        <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-[#20165c]/10 text-[#20165c] flex items-center justify-center text-xl shadow-xs">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                        </div>
+                        <h4 class="text-base font-bold text-[#121826] mb-1">No Assets Uploaded Yet</h4>
+                        <p class="text-xs text-slate-500 max-w-sm mx-auto mb-5 leading-relaxed">
+                            Publish your digital graphic assets (vectors, UI kits, mockups, templates) to start earning 50% royalties on Noksha.
+                        </p>
+                        <button type="button" onclick="switchDashboardTab('pane-upload')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold bg-[#20165c] hover:bg-[#181045] text-white transition shadow-sm cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                            <span>Upload Your First Asset</span>
+                        </button>
+                    </div>
+                @endif
+            </div>
+        </div>
+        @endif
 
         <!-- ========================================== -->
         <!-- PANE 2: MY ORDERS / INVOICES PANE          -->
@@ -1254,7 +1467,9 @@ function switchDashboardTab(paneId, btnEl) {
     }
 
     if (history.pushState) {
-        history.pushState(null, null, '#' + paneId.replace('pane-', ''));
+        var cleanHash = paneId.replace('pane-', '');
+        if (cleanHash === 'upload') cleanHash = 'upload-asset';
+        history.pushState(null, null, '#' + cleanHash);
     }
 }
 
@@ -1281,6 +1496,36 @@ function removeDashImage() {
     if (dropZone) dropZone.classList.remove('hidden');
 }
 
+function openEditAssetModal(asset) {
+    var form = document.getElementById('editAssetForm');
+    if (form) form.action = asset.update_url;
+    var titleEl = document.getElementById('edit_asset_title');
+    if (titleEl) titleEl.value = asset.title || '';
+    var priceEl = document.getElementById('edit_asset_price');
+    if (priceEl) priceEl.value = (asset.price !== undefined && asset.price !== null) ? asset.price : 0;
+    var catEl = document.getElementById('edit_asset_category_id');
+    if (catEl && asset.category_id) catEl.value = asset.category_id;
+    var tagsEl = document.getElementById('edit_asset_tags');
+    if (tagsEl) tagsEl.value = asset.tags || '';
+    var descEl = document.getElementById('edit_asset_description');
+    if (descEl) descEl.value = asset.description || '';
+    var modalTitleEl = document.getElementById('editAssetModalTitle');
+    if (modalTitleEl) modalTitleEl.textContent = 'Edit: ' + (asset.title || 'Digital Asset');
+    var modal = document.getElementById('editAssetModal');
+    if (modal) modal.style.display = 'flex';
+}
+
+function closeEditAssetModal() {
+    var modal = document.getElementById('editAssetModal');
+    if (modal) modal.style.display = 'none';
+}
+
+window.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        closeEditAssetModal();
+    }
+});
+
 document.addEventListener('DOMContentLoaded', function() {
     var urlParams = new URLSearchParams(window.location.search);
     var tabParam = urlParams.get('tab') || "{{ $tabParam ?? '' }}";
@@ -1288,6 +1533,12 @@ document.addEventListener('DOMContentLoaded', function() {
     var activeTab = tabParam || hash;
     if (activeTab === 'hired') {
         activeTab = 'hired-services';
+    }
+    if (activeTab === 'designs') {
+        activeTab = 'assets';
+    }
+    if (activeTab === 'upload-asset') {
+        activeTab = 'upload';
     }
     if (activeTab) {
         var paneId = 'pane-' + activeTab;
@@ -1298,6 +1549,98 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 </script>
+
+<!-- ========================================== -->
+<!-- EDIT ASSET MODAL                           -->
+<!-- ========================================== -->
+<div id="editAssetModal" class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" style="display: none;" onclick="closeEditAssetModal()">
+    <div class="relative bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-slate-200 my-8" onclick="event.stopPropagation()">
+        <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
+            <div>
+                <h3 class="text-base font-bold text-[#121826] mb-0.5" id="editAssetModalTitle">Edit Digital Asset</h3>
+                <p class="text-xs text-slate-500 mb-0">Update title, pricing, category, tags, or replace files</p>
+            </div>
+            <button type="button" onclick="closeEditAssetModal()" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 flex items-center justify-center transition cursor-pointer">
+                <i class="bi bi-x-lg text-sm"></i>
+            </button>
+        </div>
+
+        <form id="editAssetForm" method="POST" action="" enctype="multipart/form-data" class="space-y-4">
+            @csrf
+            @method('PUT')
+
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+                    Asset Title <span class="text-rose-500">*</span>
+                </label>
+                <input type="text" name="title" id="edit_asset_title" required class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm focus:border-[#20165c] focus:ring-1 focus:ring-[#20165c] focus:outline-none">
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+                        Price (BDT) <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="number" step="0.01" min="0" name="price" id="edit_asset_price" required class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm font-mono focus:border-[#20165c] focus:ring-1 focus:ring-[#20165c] focus:outline-none" placeholder="0 for Free">
+                    <span class="text-[11px] text-slate-400 mt-0.5 block">Enter 0 to offer this asset for Free</span>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+                        Category <span class="text-rose-500">*</span>
+                    </label>
+                    <select name="category_id" id="edit_asset_category_id" required class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm focus:border-[#20165c] focus:ring-1 focus:ring-[#20165c] focus:outline-none">
+                        @foreach($categories as $cat)
+                            <option value="{{ $cat->id }}">{{ $cat->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+                    Search Tags
+                </label>
+                <input type="text" name="tags" id="edit_asset_tags" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm focus:border-[#20165c] focus:ring-1 focus:ring-[#20165c] focus:outline-none" placeholder="e.g. mobile, ui-kit, fintech, minimal">
+                <span class="text-[11px] text-slate-400 mt-0.5 block">Separate tags with commas</span>
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+                    Description
+                </label>
+                <textarea name="description" id="edit_asset_description" rows="3" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm focus:border-[#20165c] focus:ring-1 focus:ring-[#20165c] focus:outline-none"></textarea>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+                        Replace Cover Image (Optional)
+                    </label>
+                    <input type="file" name="cover_image" accept="image/jpeg,image/png,image/webp,image/jpg" class="w-full px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-[#20165c] file:text-white cursor-pointer">
+                    <span class="text-[10px] text-slate-400 mt-0.5 block">Max 5MB (JPG, PNG, WEBP)</span>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+                        Replace Source File (Optional)
+                    </label>
+                    <input type="file" name="source_file" accept=".psd,.ai,.fig,.eps,.svg,.zip" class="w-full px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-[#20165c] file:text-white cursor-pointer">
+                    <span class="text-[10px] text-slate-400 mt-0.5 block">Max 100MB (.psd, .ai, .fig, .eps, .svg, .zip)</span>
+                </div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-2.5">
+                <button type="button" onclick="closeEditAssetModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 border border-slate-200 transition cursor-pointer">
+                    Cancel
+                </button>
+                <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold text-white bg-[#20165c] hover:bg-[#181045] shadow-sm transition cursor-pointer">
+                    Save Changes
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
 
 @include('partials.creator-guidelines-modal')
 @include('services.partials.inquiry-modal')
