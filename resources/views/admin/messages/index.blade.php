@@ -181,8 +181,8 @@
                                     <div class="truncate max-w-[160px]">
                                         <div class="font-bold text-[#121826] flex items-center gap-1.5 truncate">
                                             <span>{{ $msg->name }}</span>
-                                            @if($msg->user)
-                                                <i class="bi bi-patch-check-fill text-emerald-600 text-[10px]" title="Registered User"></i>
+                                            @if($msg->user && $msg->user->isKycVerified())
+                                                <i class="bi bi-patch-check-fill text-emerald-600 text-[10px]" title="Verified Contributor"></i>
                                             @endif
                                         </div>
                                         <div class="text-[11px] text-slate-500 font-mono truncate">{{ $msg->email }}</div>
@@ -362,8 +362,8 @@
 
                 <template x-if="selectedMsg?.is_registered">
                     <div class="pt-2 border-t border-slate-200 flex items-center justify-between">
-                        <span class="text-[11px] text-emerald-700 flex items-center gap-1 font-semibold">
-                            <i class="bi bi-patch-check-fill"></i> Authenticated Noksha User
+                        <span class="text-[11px] text-slate-700 flex items-center gap-1 font-semibold">
+                            <i class="bi bi-person-check-fill text-[#20165c]"></i> Authenticated Noksha User
                         </span>
                         <a :href="selectedMsg?.profile_url" target="_blank" class="text-[11px] text-[#20165c] font-semibold hover:underline">
                             View Public Profile &rarr;

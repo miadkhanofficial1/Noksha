@@ -10,7 +10,7 @@
                     {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                 </div>
             @endif
-            @if(isset($verification) && $verification->status === 'approved')
+            @if((isset($verification) && $verification->status === 'approved') || auth()->user()->isKycVerified())
                 <span class="position-absolute bottom-0 end-0 badge bg-success rounded-circle p-1 border border-2 border-white" title="Verified Author">
                     <i class="bi bi-patch-check-fill text-warning" style="font-size: 0.9rem;"></i>
                 </span>

@@ -987,8 +987,11 @@
                                                 </div>
                                             @endif
                                             <div class="min-w-0">
-                                                <div class="text-white fw-bold extra-small text-truncate" style="max-width: 130px;">
-                                                    {{ $resource->owner?->name ?? 'Noksha Creator' }}
+                                                <div class="text-white fw-bold extra-small text-truncate d-inline-flex align-items-center gap-1" style="max-width: 130px;">
+                                                    <span class="text-truncate">{{ $resource->owner?->name ?? 'Noksha Creator' }}</span>
+                                                    @if($resource->owner && $resource->owner->isKycVerified())
+                                                        <i class="bi bi-patch-check-fill text-emerald-400 text-[10px] shrink-0" title="Verified Creator"></i>
+                                                    @endif
                                                 </div>
                                                 <div class="text-white-50 font-monospace extra-small" style="font-size: 0.68rem;">
                                                     <i class="bi bi-download me-0.5"></i>{{ number_format($resource->downloads) }}

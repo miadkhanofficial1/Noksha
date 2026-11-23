@@ -182,11 +182,27 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
+     * Check if user has submitted KYC application and received Admin KYC approval.
+     */
+    public function isKycVerified(): bool
+    {
+        if ($this->contributor_status === 'approved') {
+            return true;
+        }
+
+        if ($this->relationLoaded('verification')) {
+            return $this->verification?->status === 'approved';
+        }
+
+        return $this->verification ? $this->verification->status === 'approved' : false;
+    }
+
+    /**
      * Check if user is a verified creator.
      */
     public function isVerifiedCreator(): bool
     {
-        return $this->isContributor();
+        return $this->isKycVerified();
     }
 
     /**
@@ -194,7 +210,7 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     public function isProAuthor(): bool
     {
-        return $this->isContributor();
+        return $this->isKycVerified();
     }
 
     /**

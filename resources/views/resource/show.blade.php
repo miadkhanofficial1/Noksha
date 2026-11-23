@@ -172,7 +172,7 @@
                     @if(isset($resource) && $resource->owner)
                         <span class="text-secondary small ms-1 d-inline-flex align-items-center gap-1">
                             by <a href="{{ route('user.profile', $resource->owner->username ?? $resource->owner->id) }}" class="text-dark fw-bold text-decoration-none hover-primary">{{ $resource->owner->name }}</a>
-                            @if($resource->owner->isVerifiedCreator())
+                            @if($resource->owner->isKycVerified())
                                 <span class="badge rounded-pill px-2 py-0.5 extra-small fw-bold text-emerald-700 bg-emerald-50 border border-emerald-300 shadow-sm" style="box-shadow: 0 0 8px rgba(16, 185, 129, 0.25);" title="Verified Creator">
                                     <i class="bi bi-patch-check-fill text-emerald-500"></i> Verified
                                 </span>
@@ -800,7 +800,7 @@
                                             {{ isset($resource) && $resource->owner ? $resource->owner->name : 'Noksha Creator' }}
                                         </a>
                                     </h6>
-                                    @if(isset($resource) && $resource->owner && $resource->owner->isVerifiedCreator())
+                                    @if(isset($resource) && $resource->owner && $resource->owner->isKycVerified())
                                         <span class="badge rounded-pill px-2 py-0.5 extra-small fw-bold text-emerald-700 bg-emerald-50 border border-emerald-300" title="Verified Creator">
                                             <i class="bi bi-patch-check-fill text-emerald-500"></i> Verified
                                         </span>
@@ -812,7 +812,7 @@
                                             <i class="bi bi-award-fill text-amber-500 me-0.5"></i> Pro Author
                                         </span>
                                     @else
-                                        <div class="extra-small text-slate-500"><i class="bi bi-patch-check-fill text-[#20165c] me-1"></i> Author</div>
+                                        <div class="extra-small text-slate-500"><i class="bi bi-person-fill text-[#20165c] me-1"></i> Author</div>
                                     @endif
                                 </div>
                                 @if(($totalReviews ?? 0) > 0)

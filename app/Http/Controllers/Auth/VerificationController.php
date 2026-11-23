@@ -106,7 +106,6 @@ class VerificationController extends Controller
 
         // OTP is valid - mark user email as verified
         $user->email_verified_at = now();
-        $user->is_verified = true;
         $user->save();
 
         event(new Verified($user));
@@ -172,12 +171,6 @@ class VerificationController extends Controller
     public function verify(EmailVerificationRequest $request)
     {
         $request->fulfill();
-
-        $user = $request->user();
-        if ($user && !$user->is_verified) {
-            $user->is_verified = true;
-            $user->save();
-        }
 
         return redirect()->route('home')->with('status', 'Email verified successfully! Welcome to Noksha.');
     }

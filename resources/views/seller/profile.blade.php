@@ -164,7 +164,7 @@
             <img src="{{ $coverUrl }}" alt="{{ $user->name ?? 'Creator' }} cover" class="w-100 h-100 object-fit-cover">
         @endif
         <div class="container h-100 position-relative d-flex align-items-end justify-content-end pb-3">
-            @if($user && $user->isContributor())
+            @if($user && $user->isKycVerified())
                 <span class="badge bg-black/40 text-emerald-300 backdrop-blur border border-emerald-500/30 rounded-pill px-3 py-1.5 small fw-bold">
                     <i class="bi bi-patch-check-fill me-1 text-emerald-400"></i> Verified Creator Studio
                 </span>
@@ -205,7 +205,7 @@
                         <div class="pb-1">
                             <div class="d-flex flex-wrap align-items-center justify-content-center justify-content-sm-start gap-2 mb-1.5">
                                 <h2 class="fw-extrabold text-[#121826] mb-0">{{ $user->name ?? 'Creator' }}</h2>
-                                @if($user && $user->isContributor())
+                                @if($user && $user->isKycVerified())
                                     <span class="badge rounded-pill px-3 py-1 fw-bold small text-emerald-700 bg-emerald-50 border border-emerald-200 shadow-sm">
                                         <i class="bi bi-patch-check-fill text-emerald-600 me-1"></i> Verified Creator
                                     </span>

@@ -83,7 +83,7 @@ class RegisterController extends Controller
                 'contributor_status' => 'none',
                 'active_mode' => 'buyer',
                 'trust_score' => 100.00,
-                'is_verified' => true,
+                'is_verified' => false,
                 'email_verified_at' => now(),
                 'ai_credits' => 0,
             ],

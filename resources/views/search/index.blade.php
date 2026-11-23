@@ -136,7 +136,9 @@
                                                 <a href="{{ route('user.profile', $creator->username ?: $creator->id) }}" class="font-bold text-[#121826] text-base group-hover:text-[#20165c] transition truncate block no-underline">
                                                     {{ $creator->name }}
                                                 </a>
-                                                <i class="bi bi-patch-check-fill text-emerald-500 text-sm shrink-0" title="Verified Noksha Contributor"></i>
+                                                @if($creator->isKycVerified())
+                                                    <i class="bi bi-patch-check-fill text-emerald-500 text-sm shrink-0" title="Verified Noksha Contributor"></i>
+                                                @endif
                                             </div>
                                             
                                             <p class="text-xs text-slate-500 font-medium truncate mb-1">

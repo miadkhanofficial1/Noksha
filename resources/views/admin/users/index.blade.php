@@ -222,7 +222,7 @@
                                     <div class="min-w-0">
                                         <div class="font-bold text-[#121826] truncate flex items-center gap-1.5">
                                             <span>{{ $user->name }}</span>
-                                            @if($user->is_verified)
+                                            @if($user->isKycVerified())
                                                 <i class="bi bi-patch-check-fill text-emerald-600" title="Verified Creator"></i>
                                             @endif
                                         </div>
@@ -254,20 +254,18 @@
 
                             <!-- KYC Verification Status -->
                             <td class="px-4 py-3.5 whitespace-nowrap">
-                                @if($user->verification)
-                                    @if($user->verification->status === 'approved' || $user->is_verified)
-                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                            <i class="bi bi-patch-check-fill"></i> Verified
-                                        </span>
-                                    @elseif($user->verification->status === 'rejected')
-                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
-                                            <i class="bi bi-x-circle"></i> Declined
-                                        </span>
-                                    @else
-                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 animate-pulse">
-                                            <i class="bi bi-hourglass-split"></i> Pending Review
-                                        </span>
-                                    @endif
+                                @if($user->isKycVerified())
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                        <i class="bi bi-patch-check-fill"></i> Verified
+                                    </span>
+                                @elseif($user->verification && $user->verification->status === 'rejected')
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                                        <i class="bi bi-x-circle"></i> Declined
+                                    </span>
+                                @elseif(($user->verification && $user->verification->status === 'pending') || $user->contributor_status === 'pending')
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 animate-pulse">
+                                        <i class="bi bi-hourglass-split"></i> Pending Review
+                                    </span>
                                 @else
                                     <span class="text-slate-400 text-[11px]">—</span>
                                 @endif

@@ -390,7 +390,7 @@
                             <div class="d-flex flex-wrap align-items-center justify-content-center justify-content-sm-start gap-2 mb-1.5">
                                 <h1 class="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight mb-0">{{ $user->name }}</h1>
                                 
-                                @if($user->isContributor())
+                                @if($user->isKycVerified())
                                     <span class="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full px-2.5 py-0.5 text-xs font-semibold shadow-xs">
                                         <i class="bi bi-patch-check-fill text-emerald-600"></i>
                                         <span>Verified Creator</span>

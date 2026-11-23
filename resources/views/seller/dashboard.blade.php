@@ -146,7 +146,7 @@
                         <div class="row align-items-center g-4 position-relative" style="z-index: 1;">
                             <div class="col-lg-8">
                                 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-                                    @if(isset($verification) && $verification->status === 'approved')
+                                    @if((isset($verification) && $verification->status === 'approved') || (isset($user) && $user->isKycVerified()))
                                         <span class="badge bg-success bg-opacity-90 text-white rounded-pill px-3 py-1.5 small fw-bold">
                                             <i class="bi bi-patch-check-fill me-1 text-warning"></i> Verified Pro Author
                                         </span>

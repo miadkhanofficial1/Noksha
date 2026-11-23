@@ -68,7 +68,11 @@
 
                             <div class="flex items-center gap-2 mt-2 text-xs text-slate-500">
                                 @if($template->owner)
-                                    <span>by <strong class="text-slate-700">{{ $template->owner->name }}</strong></span>
+                                    <span class="inline-flex items-center gap-1">by <strong class="text-slate-700">{{ $template->owner->name }}</strong>
+                                        @if($template->owner->isKycVerified())
+                                            <i class="bi bi-patch-check-fill text-emerald-500 text-[11px]" title="Verified Creator"></i>
+                                        @endif
+                                    </span>
                                 @else
                                     <span>by <strong class="text-slate-700">Noksha Creator</strong></span>
                                 @endif

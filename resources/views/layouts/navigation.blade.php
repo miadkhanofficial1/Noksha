@@ -516,7 +516,7 @@
                                 <!-- ========================================================= -->
 
                                 <!-- Contributor Mode Switcher / KYC Status Actions -->
-                                @if($user->contributor_status === 'approved')
+                                @if($user->isKycVerified())
                                     <li class="px-2 py-1">
                                         <div class="px-2.5 py-1.5 bg-emerald-50 dark:bg-emerald-950/30 rounded-3 border border-emerald-200 dark:border-emerald-800/40 d-flex align-items-center justify-content-between">
                                             <span class="d-inline-flex align-items-center gap-1.5 extra-small fw-semibold text-emerald-700 dark:text-emerald-300">
@@ -799,7 +799,7 @@
                             </button>
                         </form>
                     @else
-                        @if($user->isApprovedContributor())
+                        @if($user->isKycVerified())
                             <a class="nav-link-custom text-primary" href="{{ route('dashboard', ['tab' => 'assets']) }}">
                                 <i class="bi bi-collection-play me-2 text-primary"></i> My Uploaded Assets
                             </a>

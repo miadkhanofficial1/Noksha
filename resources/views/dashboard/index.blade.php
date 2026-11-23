@@ -124,7 +124,7 @@
                         <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
                             <h2 class="fw-extrabold text-white mb-0">{{ $user->name }}</h2>
                             
-                            @if($user->isVerifiedCreator() || $isContributor)
+                            @if($user->isKycVerified())
                                 <span class="badge badge-contributor-glow rounded-pill px-3 py-1.5 small fw-bold">
                                     <i class="bi bi-patch-check-fill me-1"></i> Contributor ✓
                                 </span>
