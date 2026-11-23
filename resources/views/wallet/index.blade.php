@@ -253,52 +253,9 @@
         <div class="mb-4">
             <h1 class="display-6 fw-extrabold text-[#121826] mb-1">Central BDT Wallet</h1>
             <p class="text-slate-400 small mb-0">
-                Instant deposits, creator payouts, and verified escrow transactions.
+                Secure deposits, creator payouts, and verified escrow transactions.
             </p>
         </div>
-
-        <!-- Flash Alerts -->
-        @if(session('success'))
-            <div class="alert bg-emerald-50 border border-emerald-200 text-emerald-800 alert-dismissible fade show rounded-4 shadow-sm py-3 px-4 mb-4 d-flex align-items-center gap-3" role="alert">
-                <i class="bi bi-check-circle-fill text-emerald-600 fs-4"></i>
-                <div class="fw-semibold small">{{ session('success') }}</div>
-                <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-        @endif
-
-        @if(session('error'))
-            <div class="alert alert-danger alert-dismissible fade show rounded-4 border-0 shadow-lg py-3 px-4 mb-4 d-flex align-items-center gap-3"
-                 style="background-color: rgba(239, 68, 68, 0.18); border: 1px solid rgba(239, 68, 68, 0.35) !important;" role="alert">
-                <i class="bi bi-exclamation-triangle-fill text-danger fs-4"></i>
-                <div class="fw-semibold text-red-300 small">{{ session('error') }}</div>
-                <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-        @endif
-
-        @if(session('info'))
-            <div class="alert alert-info alert-dismissible fade show rounded-4 border-0 shadow-lg py-3 px-4 mb-4 d-flex align-items-center gap-3"
-                 style="background-color: rgba(99, 102, 241, 0.18); border: 1px solid rgba(99, 102, 241, 0.35) !important;" role="alert">
-                <i class="bi bi-info-circle-fill text-info fs-4"></i>
-                <div class="fw-semibold text-indigo-300 small">{{ session('info') }}</div>
-                <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-        @endif
-
-        @if(isset($errors) && $errors->any())
-            <div class="alert alert-danger alert-dismissible fade show rounded-4 border-0 shadow-lg py-3 px-4 mb-4"
-                 style="background-color: rgba(239, 68, 68, 0.18); border: 1px solid rgba(239, 68, 68, 0.35) !important;" role="alert">
-                <div class="d-flex align-items-center gap-2 mb-1">
-                    <i class="bi bi-exclamation-octagon-fill text-danger fs-5"></i>
-                    <strong class="small text-red-300">Action could not be completed:</strong>
-                </div>
-                <ul class="mb-0 small text-red-300 ps-3">
-                    @foreach($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-        @endif
 
         <!-- ========================================================= -->
         <!-- 1. STREAMLINED AVAILABLE WALLET BALANCE CARD             -->
@@ -405,9 +362,11 @@
                         <tbody>
                             @foreach($transactions as $tx)
                                 @php
-                                    // Extract TrxID or Order ID from description or reference
+                                    // Extract TrxID or Order ID from column, description or reference
                                     $referenceDisplay = '—';
-                                    if ($tx->reference_id) {
+                                    if (!empty($tx->trx_id)) {
+                                        $referenceDisplay = $tx->trx_id;
+                                    } elseif ($tx->reference_id) {
                                         $referenceDisplay = '#' . $tx->reference_id;
                                     } elseif (preg_match('/TrxID:\s*([A-Za-z0-9\-]+)/i', $tx->description, $matches)) {
                                         $referenceDisplay = $matches[1];
@@ -496,7 +455,12 @@
 
                                     <!-- Status -->
                                     <td class="text-center">
-                                        @if($tx->status === 'completed')
+                                        @if($tx->type === 'deposit' && $tx->status === 'pending')
+                                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200 shadow-xs">
+                                                <i class="bi bi-clock-history text-amber-500"></i>
+                                                <span>Pending Verification</span>
+                                            </span>
+                                        @elseif($tx->status === 'completed' || $tx->status === 'approved')
                                             <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                                                 {{ strtoupper($tx->status) }}
                                             </span>
@@ -605,7 +569,7 @@
                     </div>
 
                     <p class="text-slate-500 extra-small mb-0 mt-2" style="line-height: 1.4;">
-                        Send Money (Personal) to either official number above, then submit your sender phone and transaction ID (TrxID) below to credit your balance.
+                        Send Money (Personal) to either official number above, then submit your sender phone and transaction ID (TrxID) below. Your wallet balance will be credited once verified by Noksha Admin.
                     </p>
                 </div>
 

@@ -500,6 +500,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/finance', [AdminFinanceController::class, 'index'])->name('finance.index');
         Route::post('/finance/withdrawals/{id}/approve', [AdminFinanceController::class, 'approveWithdrawal'])->name('finance.approveWithdrawal');
         Route::post('/finance/withdrawals/{id}/reject', [AdminFinanceController::class, 'rejectWithdrawal'])->name('finance.rejectWithdrawal');
+        Route::post('/finance/deposits/{id}/approve', [AdminFinanceController::class, 'approveDeposit'])->name('finance.approveDeposit');
+        Route::post('/finance/deposits/{id}/reject', [AdminFinanceController::class, 'rejectDeposit'])->name('finance.rejectDeposit');
         Route::get('/payouts', [AdminFinanceController::class, 'index'])->name('payouts.index');
 
         // 6. Live System Logs

@@ -31,6 +31,9 @@ class WalletTransaction extends Model
         'balance_after',
         'reference_type',
         'reference_id',
+        'payment_method',
+        'trx_id',
+        'sender_number',
         'description',
         'status',
     ];

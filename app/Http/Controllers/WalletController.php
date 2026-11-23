@@ -44,18 +44,41 @@ class WalletController extends Controller
 
     /**
      * Manual deposit confirmation (bKash, Nagad, Bank Card).
+     * Enforces Admin Approval: funds are NOT auto-credited.
      */
     public function deposit(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'amount' => ['required', 'numeric', 'min:10', 'max:100000'],
             'payment_method' => ['required', 'string', 'in:bkash,nagad,rocket,card'],
-            'sender_number' => ['nullable', 'string', 'max:50'],
-            'transaction_id' => ['nullable', 'string', 'max:100'],
+            'sender_number' => ['required', 'string', 'max:50'],
+            'transaction_id' => [
+                'required',
+                'string',
+                'max:100',
+                function ($attribute, $value, $fail) {
+                    $cleanTrx = strtoupper(trim($value));
+                    $exists = WalletTransaction::where('trx_id', $cleanTrx)
+                        ->whereIn('status', ['pending', 'approved', 'completed'])
+                        ->exists();
+                    if ($exists) {
+                        $fail('This Transaction ID (TrxID) has already been submitted or approved.');
+                        return;
+                    }
+                    $existsInDesc = WalletTransaction::where('description', 'like', "%TrxID: {$cleanTrx}%")
+                        ->whereIn('status', ['pending', 'approved', 'completed'])
+                        ->exists();
+                    if ($existsInDesc) {
+                        $fail('This Transaction ID (TrxID) has already been submitted or approved.');
+                    }
+                },
+            ],
         ], [
             'amount.required' => 'Please enter a deposit amount.',
             'amount.min' => 'Minimum deposit amount is ৳10.00.',
             'payment_method.required' => 'Please select a payment method.',
+            'sender_number.required' => 'Please enter your sender mobile number.',
+            'transaction_id.required' => 'Please enter the transaction ID (TrxID).',
         ]);
 
         $user = auth()->user();
@@ -73,10 +96,10 @@ class WalletController extends Controller
         };
 
         $amount = (float) $validated['amount'];
-        $sender = $validated['sender_number'] ?? null;
-        $trxId = $validated['transaction_id'] ?? null;
+        $sender = trim($validated['sender_number']);
+        $trxId = strtoupper(trim($validated['transaction_id']));
 
-        $descParts = ["Wallet deposit via {$methodName}"];
+        $descParts = ["Manual deposit via {$methodName}"];
         if ($sender) {
             $descParts[] = "Sender: {$sender}";
         }
@@ -85,20 +108,34 @@ class WalletController extends Controller
         }
         $description = implode(' | ', $descParts);
 
-        $wallet->deposit(
-            $amount,
-            $description,
-            'deposit',
-            0
+        // Record pending deposit without immediately incrementing balance
+        WalletTransaction::create([
+            'wallet_id' => $wallet->id,
+            'user_id' => $user->id,
+            'type' => 'deposit',
+            'amount' => $amount,
+            'credits_transacted' => 0,
+            'balance_after' => (float) ($wallet->balance ?? 0.00),
+            'reference_type' => 'manual_deposit',
+            'payment_method' => $methodName,
+            'sender_number' => $sender,
+            'trx_id' => $trxId,
+            'description' => $description,
+            'status' => 'pending',
+        ]);
+
+        // Send in-app notification to the user
+        Notification::send(
+            $user->id,
+            'Deposit Request Submitted',
+            "Deposit request of ৳" . number_format($amount, 2) . " (TrxID: {$trxId}) submitted! Your balance will be credited once verified by Noksha Admin.",
+            'finance',
+            route('wallet.index')
         );
 
-        $successMsg = "✅ Successfully deposited ৳" . number_format($amount, 2) . " via {$methodName}!";
-        if ($trxId) {
-            $successMsg .= " (TrxID: {$trxId})";
-        }
-        $successMsg .= " Available balance is now ৳" . number_format($wallet->fresh()->balance, 2) . ".";
+        $confirmationMsg = "Deposit request of ৳" . number_format($amount, 2) . " (TrxID: {$trxId}) submitted! Your balance will be credited once verified by Noksha Admin.";
 
-        return back()->with('success', $successMsg);
+        return back()->with('success', $confirmationMsg);
     }
 
     /**

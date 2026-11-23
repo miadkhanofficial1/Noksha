@@ -13,6 +13,14 @@
         this.selectedWithdrawal = withdrawal;
         this.rejectReason = '';
         this.rejectModal = true;
+    },
+    rejectDepositModal: false,
+    selectedDeposit: null,
+    depositRejectReason: '',
+    openDepositReject(deposit) {
+        this.selectedDeposit = deposit;
+        this.depositRejectReason = '';
+        this.rejectDepositModal = true;
     }
 }" class="space-y-8">
 
@@ -110,8 +118,24 @@
         </div>
     </div>
 
-    <!-- SECONDARY KPI / ESCROW STRIP -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <!-- SECONDARY KPI / ESCROW & DEPOSIT PIPELINE STRIP -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Pending Deposit Approvals Pipeline -->
+        <div class="bg-white rounded-xl p-4 border {{ $pendingDepositsCount > 0 ? 'border-amber-300 bg-amber-50/20' : 'border-slate-200' }} shadow-sm flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg {{ $pendingDepositsCount > 0 ? 'bg-amber-100 text-amber-700 animate-pulse' : 'bg-slate-100 text-slate-500' }} flex items-center justify-center">
+                    <i class="bi bi-arrow-down-circle-fill text-base"></i>
+                </div>
+                <div>
+                    <div class="text-[11px] text-slate-500 font-medium uppercase tracking-wider">Pending Deposits Queue</div>
+                    <div class="text-lg font-extrabold text-[#121826] mt-0.5">৳{{ number_format($pendingDepositsSum, 2) }}</div>
+                </div>
+            </div>
+            <span class="text-xs px-2 py-1 rounded {{ $pendingDepositsCount > 0 ? 'bg-amber-100 text-amber-800 border border-amber-200 font-bold' : 'bg-slate-100 text-slate-600 border border-slate-200' }} font-mono">
+                {{ $pendingDepositsCount }} Awaiting
+            </span>
+        </div>
+
         <!-- Active Locked Escrow in Contests -->
         <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm flex items-center justify-between">
             <div class="flex items-center gap-3">
@@ -119,7 +143,7 @@
                     <i class="bi bi-shield-lock-fill text-base"></i>
                 </div>
                 <div>
-                    <div class="text-[11px] text-slate-500 font-medium uppercase tracking-wider">Locked Escrow (Active Contests)</div>
+                    <div class="text-[11px] text-slate-500 font-medium uppercase tracking-wider">Locked Escrow (Contests)</div>
                     <div class="text-lg font-extrabold text-[#121826] mt-0.5">৳{{ number_format($activeEscrowFunds, 2) }}</div>
                 </div>
             </div>
@@ -133,7 +157,7 @@
                     <i class="bi bi-check2-all text-base"></i>
                 </div>
                 <div>
-                    <div class="text-[11px] text-slate-500 font-medium uppercase tracking-wider">Total Disbursed Payouts</div>
+                    <div class="text-[11px] text-slate-500 font-medium uppercase tracking-wider">Disbursed Payouts</div>
                     <div class="text-lg font-extrabold text-[#121826] mt-0.5">৳{{ number_format($approvedPayoutsSum, 2) }}</div>
                 </div>
             </div>
@@ -147,7 +171,7 @@
                     <i class="bi bi-pie-chart-fill text-base"></i>
                 </div>
                 <div>
-                    <div class="text-[11px] text-slate-500 font-medium uppercase tracking-wider">Creator Revenue Split</div>
+                    <div class="text-[11px] text-slate-500 font-medium uppercase tracking-wider">Creator Split</div>
                     <div class="text-lg font-extrabold text-[#121826] mt-0.5">85% Creator / 15% Noksha</div>
                 </div>
             </div>
@@ -155,7 +179,157 @@
         </div>
     </div>
 
-    <!-- 2. PENDING CREATOR WITHDRAWALS TABLE -->
+    <!-- 2. PENDING DEPOSIT APPROVALS QUEUE -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-50/50">
+            <div>
+                <div class="flex items-center gap-2.5">
+                    <div class="w-2.5 h-2.5 rounded-full {{ $pendingDeposits->count() > 0 ? 'bg-amber-500 animate-ping' : 'bg-emerald-500' }}"></div>
+                    <h2 class="text-base font-bold text-[#121826]">Pending Deposit Approvals</h2>
+                    <span class="px-2 py-0.5 text-xs font-bold rounded-full {{ $pendingDeposits->count() > 0 ? 'bg-amber-100 text-amber-800 border border-amber-200' : 'bg-slate-100 text-slate-700 border border-slate-200' }}">
+                        {{ $pendingDeposits->count() }}
+                    </span>
+                </div>
+                <p class="text-xs text-slate-500 mt-1">Verify submitted bKash / Nagad transaction IDs (TrxID) and approve to credit user wallet balances.</p>
+            </div>
+
+            @if($pendingDeposits->count() > 0)
+                <div class="text-xs text-amber-800 font-medium flex items-center gap-1.5 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-lg">
+                    <i class="bi bi-clock-history text-amber-600"></i>
+                    <span>Action required: {{ $pendingDeposits->count() }} {{ Str::plural('deposit', $pendingDeposits->count()) }} awaiting verification</span>
+                </div>
+            @endif
+        </div>
+
+        @if($pendingDeposits->count() > 0)
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm text-slate-700">
+                    <thead class="text-xs uppercase bg-slate-50 text-slate-500 border-b border-slate-200">
+                        <tr>
+                            <th class="px-5 py-3.5 font-semibold">User</th>
+                            <th class="px-5 py-3.5 font-semibold">Payment Method</th>
+                            <th class="px-5 py-3.5 font-semibold">Submitted TrxID & Sender</th>
+                            <th class="px-5 py-3.5 font-semibold">Deposit Amount</th>
+                            <th class="px-5 py-3.5 font-semibold">Timestamp</th>
+                            <th class="px-5 py-3.5 font-semibold text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @foreach($pendingDeposits as $deposit)
+                            @php
+                                $methodBg = match(strtolower($deposit->payment_method ?? '')) {
+                                    'bkash' => 'bg-pink-50 text-pink-700 border-pink-200',
+                                    'nagad' => 'bg-orange-50 text-orange-700 border-orange-200',
+                                    'card', 'bank card' => 'bg-sky-50 text-sky-700 border-sky-200',
+                                    default => 'bg-slate-100 text-slate-700 border-slate-200',
+                                };
+                                $methodIcon = match(strtolower($deposit->payment_method ?? '')) {
+                                    'bkash' => 'bi-phone',
+                                    'nagad' => 'bi-phone-flip',
+                                    'card', 'bank card' => 'bi-credit-card',
+                                    default => 'bi-wallet2',
+                                };
+                            @endphp
+                            <tr class="hover:bg-slate-50/70 transition-colors">
+                                <!-- User -->
+                                <td class="px-5 py-4">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-9 h-9 rounded-full bg-purple-100 text-[#20165c] font-bold text-xs flex items-center justify-center flex-shrink-0">
+                                            {{ strtoupper(substr($deposit->user->name ?? 'U', 0, 1)) }}
+                                        </div>
+                                        <div>
+                                            <div class="font-semibold text-[#121826] flex items-center gap-1.5">
+                                                <span>{{ $deposit->user->name ?? 'Unknown User' }}</span>
+                                                <span class="text-[10px] text-slate-400">#{{ $deposit->user_id }}</span>
+                                            </div>
+                                            <div class="text-xs text-slate-500 font-mono">{{ $deposit->user->email ?? 'No Email' }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <!-- Payment Method -->
+                                <td class="px-5 py-4">
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold uppercase border {{ $methodBg }}">
+                                        <i class="bi {{ $methodIcon }}"></i>
+                                        <span>{{ $deposit->payment_method ?? 'bKash' }}</span>
+                                    </span>
+                                </td>
+
+                                <!-- Submitted TrxID & Sender -->
+                                <td class="px-5 py-4">
+                                    <div class="flex flex-col gap-1">
+                                        <div class="font-mono text-xs font-bold text-[#121826] bg-slate-100 px-2.5 py-1 rounded border border-slate-200 inline-block select-all w-fit">
+                                            TrxID: {{ $deposit->trx_id ?? 'N/A' }}
+                                        </div>
+                                        @if($deposit->sender_number)
+                                            <div class="text-[11px] text-slate-500 font-mono flex items-center gap-1">
+                                                <i class="bi bi-telephone text-slate-400"></i> Sender: {{ $deposit->sender_number }}
+                                            </div>
+                                        @endif
+                                    </div>
+                                </td>
+
+                                <!-- Amount -->
+                                <td class="px-5 py-4">
+                                    <div class="text-base font-black text-[#10b981] font-mono">
+                                        +৳{{ number_format($deposit->amount, 2) }}
+                                    </div>
+                                    <div class="text-[10px] text-slate-400 font-mono">Deposit #TX-{{ $deposit->id }}</div>
+                                </td>
+
+                                <!-- Timestamp -->
+                                <td class="px-5 py-4">
+                                    <div class="text-xs text-slate-700">{{ $deposit->created_at->format('M d, Y h:i A') }}</div>
+                                    <div class="text-[10px] text-slate-400 font-mono">{{ $deposit->created_at->diffForHumans() }}</div>
+                                </td>
+
+                                <!-- Quick Actions -->
+                                <td class="px-5 py-4 text-right">
+                                    <div class="flex items-center justify-end gap-2">
+                                        <!-- Approve & Credit Form -->
+                                        <form method="POST" action="{{ route('admin.finance.approveDeposit', $deposit->id) }}" onsubmit="return confirm('Are you sure you want to approve deposit #TX-{{ $deposit->id }} (TrxID: {{ $deposit->trx_id }}) and credit ৳{{ number_format($deposit->amount, 2) }} to {{ addslashes($deposit->user->name ?? 'User') }}?');">
+                                            @csrf
+                                            <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-all cursor-pointer">
+                                                <i class="bi bi-check-lg"></i>
+                                                <span>Approve & Credit</span>
+                                            </button>
+                                        </form>
+
+                                        <!-- Reject Modal Trigger -->
+                                        <button type="button" @click="openDepositReject({
+                                            id: {{ $deposit->id }},
+                                            amount: '{{ number_format($deposit->amount, 2) }}',
+                                            user_name: '{{ addslashes($deposit->user->name ?? 'User') }}',
+                                            method: '{{ strtoupper($deposit->payment_method ?? 'Payment') }}',
+                                            trx_id: '{{ addslashes($deposit->trx_id ?? 'N/A') }}',
+                                            sender: '{{ addslashes($deposit->sender_number ?? '') }}',
+                                            url: '{{ route('admin.finance.rejectDeposit', $deposit->id) }}'
+                                        })" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 transition-all cursor-pointer">
+                                            <i class="bi bi-x-circle"></i>
+                                            <span>Reject</span>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @else
+            <!-- Empty State -->
+            <div class="p-8 text-center">
+                <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 mx-auto flex items-center justify-center mb-2.5 text-xl">
+                    <i class="bi bi-check2-circle"></i>
+                </div>
+                <h3 class="text-sm font-bold text-[#121826]">No Pending Deposits</h3>
+                <p class="text-xs text-slate-500 max-w-sm mx-auto mt-0.5">
+                    All submitted manual wallet deposits (bKash & Nagad) have been verified and settled.
+                </p>
+            </div>
+        @endif
+    </div>
+
+    <!-- 3. PENDING CREATOR WITHDRAWALS TABLE -->
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-50/50">
             <div>
@@ -558,6 +732,110 @@
                         <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition-all flex items-center gap-1.5">
                             <i class="bi bi-arrow-counterclockwise"></i>
                             <span>Confirm Rejection & Refund</span>
+                        </button>
+                    </div>
+                </form>
+            </template>
+        </div>
+    </div>
+
+    <!-- REJECT DEPOSIT MODAL -->
+    <div x-show="rejectDepositModal"
+         x-cloak
+         style="display: none;"
+         class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        
+        <div @click.away="rejectDepositModal = false"
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="opacity-0 scale-95"
+             x-transition:enter-end="opacity-100 scale-100"
+             x-transition:leave="transition ease-in duration-150"
+             x-transition:leave-start="opacity-100 scale-100"
+             x-transition:leave-end="opacity-0 scale-95"
+             class="bg-white border border-slate-200 w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden text-slate-800">
+
+            <!-- Modal Header -->
+            <div class="px-6 py-4 border-b border-rose-100 flex items-center justify-between bg-rose-50">
+                <div class="flex items-center gap-2.5 text-rose-700">
+                    <i class="bi bi-x-circle text-lg"></i>
+                    <h3 class="font-bold text-base text-rose-950">Decline Deposit Request</h3>
+                </div>
+                <button type="button" @click="rejectDepositModal = false" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+
+            <!-- Modal Form -->
+            <template x-if="selectedDeposit">
+                <form :action="selectedDeposit.url" method="POST" class="p-6 space-y-4">
+                    @csrf
+
+                    <!-- Deposit Details Summary Card -->
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1.5">
+                        <div class="flex justify-between text-slate-600">
+                            <span>User:</span>
+                            <span class="font-bold text-[#121826]" x-text="selectedDeposit.user_name"></span>
+                        </div>
+                        <div class="flex justify-between text-slate-600">
+                            <span>Amount:</span>
+                            <span class="font-bold text-rose-600 font-mono" x-text="'৳' + selectedDeposit.amount"></span>
+                        </div>
+                        <div class="flex justify-between text-slate-600">
+                            <span>Payment Method:</span>
+                            <span class="font-mono text-slate-800" x-text="selectedDeposit.method"></span>
+                        </div>
+                        <div class="flex justify-between text-slate-600">
+                            <span>Submitted TrxID:</span>
+                            <span class="font-mono font-bold text-[#20165c]" x-text="selectedDeposit.trx_id"></span>
+                        </div>
+                        <template x-if="selectedDeposit.sender">
+                            <div class="flex justify-between text-slate-600">
+                                <span>Sender Mobile:</span>
+                                <span class="font-mono text-slate-800" x-text="selectedDeposit.sender"></span>
+                            </div>
+                        </template>
+                    </div>
+
+                    <!-- Safety Notice Alert -->
+                    <div class="p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-start gap-2">
+                        <i class="bi bi-shield-exclamation text-amber-600 mt-0.5"></i>
+                        <span>Declining this request will mark the deposit as rejected. <strong>No funds will be credited</strong> to the user's wallet.</span>
+                    </div>
+
+                    <!-- Rejection Reason Input -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">
+                            Rejection Reason (Notified to User)
+                        </label>
+                        <textarea name="reason" rows="3" x-model="depositRejectReason" required
+                                  placeholder="e.g. Transaction ID was not found in the statement, amount mismatch, or duplicate submission..."
+                                  class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-[#121826] placeholder-slate-400 focus:bg-white focus:outline-none focus:border-rose-500"></textarea>
+                    </div>
+
+                    <!-- Quick Reason Templates -->
+                    <div class="flex flex-wrap gap-1.5">
+                        <button type="button" @click="depositRejectReason = 'TrxID not found in mobile banking statement. Please check and submit valid TrxID.'"
+                                class="px-2 py-1 rounded bg-slate-100 text-slate-700 hover:bg-slate-200 text-[10px] border border-slate-200">
+                            TrxID Not Found
+                        </button>
+                        <button type="button" @click="depositRejectReason = 'Deposit amount does not match transaction received on our merchant account.'"
+                                class="px-2 py-1 rounded bg-slate-100 text-slate-700 hover:bg-slate-200 text-[10px] border border-slate-200">
+                            Amount Mismatch
+                        </button>
+                        <button type="button" @click="depositRejectReason = 'Sender phone number could not be verified with this transaction.'"
+                                class="px-2 py-1 rounded bg-slate-100 text-slate-700 hover:bg-slate-200 text-[10px] border border-slate-200">
+                            Sender Number Unverified
+                        </button>
+                    </div>
+
+                    <!-- Modal Actions -->
+                    <div class="pt-3 border-t border-slate-200 flex justify-end gap-3">
+                        <button type="button" @click="rejectDepositModal = false" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-colors">
+                            Cancel
+                        </button>
+                        <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition-all flex items-center gap-1.5">
+                            <i class="bi bi-x-circle"></i>
+                            <span>Confirm Rejection</span>
                         </button>
                     </div>
                 </form>

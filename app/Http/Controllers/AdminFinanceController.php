@@ -79,6 +79,15 @@ class AdminFinanceController extends Controller
             ->latest()
             ->get();
 
+        // 5.5 Pending Manual Deposit Approvals Queue
+        $pendingDeposits = WalletTransaction::with('user')
+            ->where('type', 'deposit')
+            ->where('status', 'pending')
+            ->latest()
+            ->get();
+        $pendingDepositsCount = $pendingDeposits->count();
+        $pendingDepositsSum = (float) $pendingDeposits->sum('amount');
+
         // Recent Completed/Processed Withdrawals
         $recentWithdrawals = Withdrawal::with('user')
             ->whereIn('status', ['approved', 'rejected'])
@@ -127,6 +136,9 @@ class AdminFinanceController extends Controller
             'activeEscrowFunds',
             'pendingPayoutsSum',
             'pendingPayoutsCount',
+            'pendingDeposits',
+            'pendingDepositsCount',
+            'pendingDepositsSum',
             'approvedPayoutsSum',
             'pendingWithdrawals',
             'recentWithdrawals',
@@ -246,5 +258,96 @@ class AdminFinanceController extends Controller
         });
 
         return back()->with('success', "⚠️ Payout #WTH-{$withdrawal->id} rejected. ৳" . number_format($withdrawal->amount, 2) . " was refunded to {$withdrawal->user->name}'s wallet.");
+    }
+
+    /**
+     * Approve a pending user deposit request, credit their wallet balance, and notify the user.
+     */
+    public function approveDeposit(int|string $id): RedirectResponse
+    {
+        $this->checkAdminAuthorization();
+
+        $tx = WalletTransaction::with('user')->findOrFail($id);
+
+        if ($tx->type !== 'deposit') {
+            return back()->with('error', 'Invalid transaction type for deposit approval.');
+        }
+
+        if (in_array($tx->status, ['approved', 'completed'])) {
+            return back()->with('info', "Deposit #{$tx->id} has already been approved.");
+        }
+
+        DB::transaction(function () use ($tx) {
+            $user = $tx->user;
+            $wallet = $user->wallet ?? Wallet::firstOrCreate(['user_id' => $user->id], ['balance' => 0.00]);
+
+            // Increment wallet balance
+            $wallet->increment('balance', $tx->amount);
+
+            // Synchronize users.balance if column exists
+            if (Schema::hasColumn('users', 'balance')) {
+                $user->update(['balance' => $wallet->balance]);
+            }
+
+            // Update transaction status & balance_after
+            $tx->update([
+                'status' => 'approved',
+                'balance_after' => $wallet->balance,
+            ]);
+
+            // In-app notification to the user
+            $trxLabel = $tx->trx_id ? " (TrxID: {$tx->trx_id})" : "";
+            Notification::send(
+                $tx->user_id,
+                'Deposit Approved & Credited',
+                "Your deposit request of ৳" . number_format($tx->amount, 2) . "{$trxLabel} has been verified and credited to your wallet balance. Your available balance is now ৳" . number_format($wallet->balance, 2) . ".",
+                'finance',
+                route('wallet.index')
+            );
+        });
+
+        return back()->with('success', "✅ Deposit #{$tx->id} of ৳" . number_format($tx->amount, 2) . " for {$tx->user->name} was approved and credited successfully.");
+    }
+
+    /**
+     * Reject a user deposit request, log the rejection note, and notify the user without crediting funds.
+     */
+    public function rejectDeposit(Request $request, int|string $id): RedirectResponse
+    {
+        $this->checkAdminAuthorization();
+
+        $tx = WalletTransaction::with('user')->findOrFail($id);
+
+        if ($tx->type !== 'deposit') {
+            return back()->with('error', 'Invalid transaction type for deposit rejection.');
+        }
+
+        if ($tx->status === 'rejected') {
+            return back()->with('info', "Deposit #{$tx->id} has already been rejected.");
+        }
+
+        $reason = trim($request->input('reason', $request->input('note', '')));
+        if (empty($reason)) {
+            $reason = 'Deposit rejected by administrator (Invalid TrxID, mismatched sender number, or unverified payment).';
+        }
+
+        DB::transaction(function () use ($tx, $reason) {
+            $tx->update([
+                'status' => 'rejected',
+                'description' => $tx->description . " | Rejected: {$reason}",
+            ]);
+
+            // In-app notification to the user
+            $trxLabel = $tx->trx_id ? " (TrxID: {$tx->trx_id})" : "";
+            Notification::send(
+                $tx->user_id,
+                'Deposit Request Declined',
+                "Your deposit request of ৳" . number_format($tx->amount, 2) . "{$trxLabel} was declined by Noksha Admin. Reason: {$reason}. No funds were added.",
+                'finance',
+                route('wallet.index')
+            );
+        });
+
+        return back()->with('success', "⚠️ Deposit #{$tx->id} of ৳" . number_format($tx->amount, 2) . " for {$tx->user->name} was rejected.");
     }
 }

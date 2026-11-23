@@ -283,36 +283,58 @@
     <!-- FOOTER -->
     @include('layouts.footer')
 
-    <!-- GLOBAL TOAST NOTIFICATION CONTAINER -->
-    <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1090;">
-        @if(session('success') || session('status'))
-            <div class="toast show align-items-center text-white bg-success border-0 shadow-lg rounded-4 p-1" role="alert" aria-live="assertive" aria-atomic="true">
-                <div class="d-flex">
-                    <div class="toast-body small fw-bold">
-                        <i class="bi bi-check-circle-fill me-2"></i>{{ session('success') ?? session('status') }}
-                    </div>
-                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+    <!-- GLOBAL IPHONE DYNAMIC-ISLAND / TEARDROP NOTIFICATION PILL -->
+    @php
+        $flashType = null;
+        $flashMessage = null;
+
+        if (session('success') || session('status')) {
+            $flashType = 'success';
+            $flashMessage = session('success') ?? session('status');
+        } elseif (session('error')) {
+            $flashType = 'error';
+            $flashMessage = session('error');
+        } elseif (session('warning')) {
+            $flashType = 'warning';
+            $flashMessage = session('warning');
+        } elseif (session('info')) {
+            $flashType = 'info';
+            $flashMessage = session('info');
+        }
+    @endphp
+
+    <div id="dynamicIslandNotificationContainer" 
+         class="fixed top-[72px] left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center">
+        @if($flashMessage)
+            <div id="dynamicIslandPill" 
+                 class="pointer-events-auto bg-[#20165c]/95 backdrop-blur-md text-white border border-white/15 shadow-2xl shadow-[#20165c]/25 rounded-full px-5 py-2.5 flex items-center gap-3 max-w-md w-max transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] transform -translate-y-6 scale-90 opacity-0 select-none"
+                 role="alert">
+                <!-- Left Status Icon Badge -->
+                <div class="w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-white shadow-sm
+                    @if($flashType === 'success') bg-[#10b981] 
+                    @elseif($flashType === 'error') bg-rose-500 
+                    @else bg-[#f47402] @endif">
+                    @if($flashType === 'success')
+                        <i class="bi bi-check-lg text-xs font-bold"></i>
+                    @elseif($flashType === 'error')
+                        <i class="bi bi-x-lg text-[10px] font-bold"></i>
+                    @else
+                        <i class="bi bi-exclamation-lg text-xs font-bold"></i>
+                    @endif
                 </div>
-            </div>
-        @endif
-        @if(session('warning'))
-            <div class="toast show align-items-center text-dark bg-warning border-0 shadow-lg rounded-4 p-1" role="alert" aria-live="assertive" aria-atomic="true">
-                <div class="d-flex">
-                    <div class="toast-body small fw-bold">
-                        <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ session('warning') }}
-                    </div>
-                    <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
-                </div>
-            </div>
-        @endif
-        @if(session('error'))
-            <div class="toast show align-items-center text-white bg-danger border-0 shadow-lg rounded-4 p-1" role="alert" aria-live="assertive" aria-atomic="true">
-                <div class="d-flex">
-                    <div class="toast-body small fw-bold">
-                        <i class="bi bi-exclamation-diamond-fill me-2"></i>{{ session('error') }}
-                    </div>
-                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
-                </div>
+
+                <!-- Message Text -->
+                <span class="text-sm font-medium text-white/95 truncate max-w-[280px] sm:max-w-xs md:max-w-sm">
+                    {{ $flashMessage }}
+                </span>
+
+                <!-- Subtle Dismiss Button -->
+                <button type="button" 
+                        onclick="dismissDynamicIsland()" 
+                        class="text-white/60 hover:text-white transition ml-1 p-0.5 rounded-full hover:bg-white/10 cursor-pointer focus:outline-none flex items-center justify-center" 
+                        title="Dismiss">
+                    <i class="bi bi-x text-lg leading-none"></i>
+                </button>
             </div>
         @endif
     </div>
@@ -397,17 +419,82 @@
         </div>
     </div>
 
-    <!-- GLOBAL UX SCRIPTS -->
+    <!-- GLOBAL UX SCRIPTS & IPHONE DYNAMIC-ISLAND CONTROLLER -->
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
+        // iPhone Dynamic Island Notification Controller
+        let dynamicIslandTimer = null;
 
-            // Auto-hide toasts after 6 seconds
-            document.querySelectorAll('.toast').forEach(t => {
+        function initDynamicIsland() {
+            const pill = document.getElementById('dynamicIslandPill');
+            if (!pill) return;
+
+            // Liquid spring entrance drop-down
+            requestAnimationFrame(() => {
                 setTimeout(() => {
-                    const bsToast = bootstrap.Toast.getOrCreateInstance(t);
-                    bsToast.hide();
-                }, 6000);
+                    pill.classList.remove('-translate-y-6', 'scale-90', 'opacity-0');
+                    pill.classList.add('translate-y-0', 'scale-100', 'opacity-100');
+                }, 60);
             });
+
+            // Auto-retract back upward after 5 seconds (5000ms)
+            if (dynamicIslandTimer) clearTimeout(dynamicIslandTimer);
+            dynamicIslandTimer = setTimeout(() => {
+                dismissDynamicIsland();
+            }, 5000);
+        }
+
+        function dismissDynamicIsland() {
+            const pill = document.getElementById('dynamicIslandPill');
+            if (!pill) return;
+            if (dynamicIslandTimer) clearTimeout(dynamicIslandTimer);
+
+            // Retract back upward into the navbar
+            pill.classList.remove('translate-y-0', 'scale-100', 'opacity-100');
+            pill.classList.add('-translate-y-6', 'scale-90', 'opacity-0');
+
+            setTimeout(() => {
+                if (pill.parentElement) {
+                    pill.remove();
+                }
+            }, 520);
+        }
+
+        // Global helper so clientside JS can also trigger Dynamic Island notifications
+        window.showTeardropNotification = function(message, type = 'success') {
+            let container = document.getElementById('dynamicIslandNotificationContainer');
+            if (!container) {
+                container = document.createElement('div');
+                container.id = 'dynamicIslandNotificationContainer';
+                container.className = 'fixed top-[72px] left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center';
+                document.body.appendChild(container);
+            }
+
+            const existingPill = document.getElementById('dynamicIslandPill');
+            if (existingPill) existingPill.remove();
+
+            const bgBadge = type === 'success' ? 'bg-[#10b981]' : (type === 'error' ? 'bg-rose-500' : 'bg-[#f47402]');
+            const iconClass = type === 'success' ? 'bi-check-lg text-xs font-bold' : (type === 'error' ? 'bi-x-lg text-[10px] font-bold' : 'bi-exclamation-lg text-xs font-bold');
+
+            const pill = document.createElement('div');
+            pill.id = 'dynamicIslandPill';
+            pill.className = 'pointer-events-auto bg-[#20165c]/95 backdrop-blur-md text-white border border-white/15 shadow-2xl shadow-[#20165c]/25 rounded-full px-5 py-2.5 flex items-center gap-3 max-w-md w-max transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] transform -translate-y-6 scale-90 opacity-0 select-none';
+            pill.setAttribute('role', 'alert');
+            pill.innerHTML = `
+                <div class="w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-white shadow-sm ${bgBadge}">
+                    <i class="bi ${iconClass}"></i>
+                </div>
+                <span class="text-sm font-medium text-white/95 truncate max-w-[280px] sm:max-w-xs md:max-w-sm">${message}</span>
+                <button type="button" onclick="dismissDynamicIsland()" class="text-white/60 hover:text-white transition ml-1 p-0.5 rounded-full hover:bg-white/10 cursor-pointer focus:outline-none flex items-center justify-center" title="Dismiss">
+                    <i class="bi bi-x text-lg leading-none"></i>
+                </button>
+            `;
+            container.appendChild(pill);
+            initDynamicIsland();
+        };
+
+        document.addEventListener('DOMContentLoaded', function () {
+            // Initialize Dynamic Island on page load
+            initDynamicIsland();
 
             // Form Submit Loading Indicator
             document.querySelectorAll('form').forEach(form => {
