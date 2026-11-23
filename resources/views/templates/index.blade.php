@@ -3,110 +3,335 @@
 @section('title', 'Marketplace Templates & Creative Digital Assets - Noksha')
 
 @section('content')
-<div class="min-h-screen bg-[#ffffff] text-slate-800 py-8 px-4 sm:px-6 lg:px-8">
-    <div class="max-w-7xl mx-auto space-y-8">
+<div class="min-h-screen bg-[#ffffff] text-slate-800" 
+     x-data="{ 
+         density: localStorage.getItem('noksha_grid_density') || 'compact', 
+         openDropdown: null 
+     }">
 
-        <!-- HEADER HERO (Standard Flow with Clear Separation) -->
-        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm relative w-full mb-10 py-6">
-            <div class="max-w-4xl">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-purple-50 text-[#20165c] border border-purple-200 mb-3">
-                    <svg class="w-3.5 h-3.5 shrink-0 text-[#f47402]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                    <span>Curated Marketplace</span>
-                </span>
-                <h1 class="text-2xl sm:text-3xl font-extrabold text-[#121826] tracking-tight">Explore Creative Design Templates</h1>
-                <p class="text-sm text-slate-500 mt-2">Discover premium UI kits, vectors, Figma assets, and digital templates crafted by verified creators.</p>
+    <!-- ========================================================================= -->
+    <!-- 1. STICKY HORIZONTAL PILL FILTER & DISCOVERY STRIP (DIRECTLY BELOW NAVBAR) -->
+    <!-- ========================================================================= -->
+    <section class="sticky top-16 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 py-3 shadow-xs">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+            
+            <!-- Left & Center: Horizontal Scrollable Filter Strip -->
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5 flex-1 min-w-0">
                 
-                <!-- DYNAMIC CATEGORY FILTER PILLS -->
-                <div class="mt-6 flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
-                    <a href="{{ route('templates.index', array_merge(request()->except(['category', 'page']))) }}" 
-                       class="px-4 py-2 rounded-xl text-xs font-semibold transition-all shrink-0 {{ empty($categoryId) ? 'bg-[#20165c] text-white shadow-sm' : 'bg-white text-slate-600 hover:text-[#20165c] hover:bg-slate-100 border border-slate-200' }}">
-                        All Templates
+                <!-- Category Pills -->
+                @php
+                    $pillCategories = [
+                        'all' => 'All Templates',
+                        'ui-kits' => 'UI Kits',
+                        'graphics' => 'Graphics & Vectors',
+                        'mockups' => 'Mockups',
+                        'social-media' => 'Social Media',
+                        'illustrations' => 'Illustrations',
+                        'icons' => 'Icons',
+                    ];
+                @endphp
+
+                @foreach($pillCategories as $slug => $label)
+                    @php
+                        $isActive = ($categoryParam === $slug) || ($slug === 'all' && (empty($categoryParam) || $categoryParam === 'all'));
+                    @endphp
+                    <a href="{{ route('templates.index', array_merge(request()->except(['category', 'page']), $slug === 'all' ? [] : ['category' => $slug])) }}"
+                       class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all shrink-0 {{ $isActive ? 'bg-[#20165c] text-white shadow-sm' : 'bg-slate-100 hover:bg-slate-200/80 text-slate-700 hover:text-[#20165c] border border-slate-200/60' }}">
+                        {{ $label }}
                     </a>
-                    @foreach($categories as $category)
-                        <a href="{{ route('templates.index', array_merge(request()->except(['page']), ['category' => $category->id])) }}" 
-                           class="px-4 py-2 rounded-xl text-xs font-semibold transition-all shrink-0 {{ (string)$categoryId === (string)$category->id ? 'bg-[#20165c] text-white shadow-sm' : 'bg-white text-slate-600 hover:text-[#20165c] hover:bg-slate-100 border border-slate-200' }}">
-                            {{ $category->name }}
-                            @if(isset($category->resources_count))
-                                <span class="ml-1 opacity-70 font-mono text-[11px]">({{ $category->resources_count }})</span>
-                            @endif
+                @endforeach
+
+                <!-- Subtle Vertical Divider -->
+                <div class="h-4 w-px bg-slate-200 shrink-0 mx-1"></div>
+
+                <!-- License Filter Pill Dropdown -->
+                <div class="relative shrink-0" @click.away="if(openDropdown === 'license') openDropdown = null">
+                    @php
+                        $isLicenseActive = in_array($license, ['free', 'premium', 'paid']);
+                        $licenseLabel = match($license) {
+                            'free' => 'Free',
+                            'premium', 'paid' => 'Premium',
+                            default => 'All Licenses'
+                        };
+                    @endphp
+                    <button type="button" 
+                            @click="openDropdown = openDropdown === 'license' ? null : 'license'"
+                            class="px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 {{ $isLicenseActive ? 'bg-[#20165c] text-white shadow-sm' : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200/60' }}">
+                        <span>License: {{ $licenseLabel }}</span>
+                        <svg class="w-3.5 h-3.5 transition-transform" :class="openDropdown === 'license' ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                    </button>
+                    <div x-show="openDropdown === 'license'" x-cloak x-transition.origin.top.left
+                         class="absolute left-0 mt-2 w-36 bg-white rounded-2xl shadow-xl border border-slate-200 py-1.5 z-40">
+                        <a href="{{ route('templates.index', array_merge(request()->except(['license', 'price', 'page']))) }}"
+                           class="block px-3.5 py-2 text-xs font-semibold hover:bg-slate-50 {{ $license === 'all' || empty($license) ? 'text-[#20165c] bg-purple-50/50' : 'text-slate-700' }}">
+                            All Licenses
+                        </a>
+                        <a href="{{ route('templates.index', array_merge(request()->except(['price', 'page']), ['license' => 'free'])) }}"
+                           class="block px-3.5 py-2 text-xs font-semibold hover:bg-slate-50 {{ $license === 'free' ? 'text-[#10b981] bg-emerald-50/50' : 'text-slate-700' }}">
+                            Free Only
+                        </a>
+                        <a href="{{ route('templates.index', array_merge(request()->except(['price', 'page']), ['license' => 'premium'])) }}"
+                           class="block px-3.5 py-2 text-xs font-semibold hover:bg-slate-50 {{ in_array($license, ['premium', 'paid']) ? 'text-[#f47402] bg-orange-50/50' : 'text-slate-700' }}">
+                            Premium Only
+                        </a>
+                    </div>
+                </div>
+
+                <!-- File Type Filter Pill Dropdown -->
+                @php
+                    $fileTypes = [
+                        'all' => 'All Formats',
+                        'fig' => '.FIG',
+                        'psd' => '.PSD',
+                        'ai' => '.AI',
+                        'svg' => '.SVG',
+                        'eps' => '.EPS',
+                        'zip' => '.ZIP'
+                    ];
+                    $isFormatActive = !empty($fileType) && $fileType !== 'all';
+                    $activeFileLabel = $fileTypes[$fileType] ?? 'All Formats';
+                @endphp
+                <div class="relative shrink-0" @click.away="if(openDropdown === 'format') openDropdown = null">
+                    <button type="button" 
+                            @click="openDropdown = openDropdown === 'format' ? null : 'format'"
+                            class="px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 {{ $isFormatActive ? 'bg-[#20165c] text-white shadow-sm' : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200/60' }}">
+                        <span>Format: {{ $activeFileLabel }}</span>
+                        <svg class="w-3.5 h-3.5 transition-transform" :class="openDropdown === 'format' ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                    </button>
+                    <div x-show="openDropdown === 'format'" x-cloak x-transition.origin.top.left
+                         class="absolute left-0 mt-2 w-44 bg-white rounded-2xl shadow-xl border border-slate-200 py-1.5 z-40">
+                        @foreach($fileTypes as $fKey => $fLabel)
+                            <a href="{{ route('templates.index', array_merge(request()->except(['file_type', 'page']), $fKey === 'all' ? [] : ['file_type' => $fKey])) }}"
+                               class="block px-3.5 py-2 text-xs font-semibold hover:bg-slate-50 {{ ($fileType === $fKey) || ($fKey === 'all' && empty($fileType)) ? 'text-[#20165c] bg-purple-50/50' : 'text-slate-700' }}">
+                                {{ $fLabel }}
+                            </a>
+                        @endforeach
+                    </div>
+                </div>
+
+                <!-- Color Swatch Pill Filter -->
+                @php
+                    $colorSwatches = [
+                        'purple' => ['bg' => 'bg-[#20165c]', 'name' => 'Royal Purple', 'code' => '#20165c'],
+                        'tangerine' => ['bg' => 'bg-[#f47402]', 'name' => 'Tangerine', 'code' => '#f47402'],
+                        'emerald' => ['bg' => 'bg-[#10b981]', 'name' => 'Emerald Green', 'code' => '#10b981'],
+                        'dark' => ['bg' => 'bg-[#0f172a]', 'name' => 'Dark Slate', 'code' => '#0f172a'],
+                        'white' => ['bg' => 'bg-[#ffffff] border border-slate-300', 'name' => 'Clean White', 'code' => '#ffffff'],
+                    ];
+                @endphp
+                <div class="relative shrink-0 flex items-center gap-1.5 px-2.5 py-1 bg-slate-100 rounded-full border border-slate-200/60" title="Filter by dominant palette">
+                    <span class="text-[11px] font-semibold text-slate-500 mr-0.5 hidden sm:inline">Color:</span>
+                    @foreach($colorSwatches as $cKey => $cData)
+                        @php $isColorActive = ($color === $cKey); @endphp
+                        <a href="{{ route('templates.index', array_merge(request()->except(['color', 'page']), $isColorActive ? [] : ['color' => $cKey])) }}"
+                           class="w-4 h-4 rounded-full {{ $cData['bg'] }} transition-transform hover:scale-125 {{ $isColorActive ? 'ring-2 ring-offset-1 ring-[#20165c] scale-110' : '' }}"
+                           title="{{ $cData['name'] }}">
                         </a>
                     @endforeach
                 </div>
 
-                @if(!empty($queryStr))
-                    <div class="mt-4 pt-3 border-t border-slate-200 flex items-center gap-2 text-sm text-slate-600">
-                        <span>Showing results for <strong class="text-[#121826]">"{{ $queryStr }}"</strong></span>
-                        <a href="{{ route('templates.index', request()->except(['q', 'page'])) }}" class="inline-flex items-center gap-1 text-xs text-rose-600 hover:underline ms-2 font-medium">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                            Clear search
-                        </a>
+                <!-- Sort By Filter Pill Dropdown -->
+                @php
+                    $sortOptions = [
+                        'newest' => 'Newest',
+                        'popular' => 'Most Downloaded',
+                        'price_low' => 'Price: Low to High',
+                        'price_high' => 'Price: High to Low',
+                    ];
+                    $isSortActive = in_array($sort, ['popular', 'price_low', 'price_high']);
+                    $activeSortLabel = $sortOptions[$sort] ?? 'Newest';
+                @endphp
+                <div class="relative shrink-0" @click.away="if(openDropdown === 'sort') openDropdown = null">
+                    <button type="button" 
+                            @click="openDropdown = openDropdown === 'sort' ? null : 'sort'"
+                            class="px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 {{ $isSortActive ? 'bg-[#20165c] text-white shadow-sm' : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200/60' }}">
+                        <svg class="w-3.5 h-3.5 text-slate-400" :class="{ '!text-white': {{ $isSortActive ? 'true' : 'false' }} }" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12"/></svg>
+                        <span>Sort: {{ $activeSortLabel }}</span>
+                        <svg class="w-3.5 h-3.5 transition-transform" :class="openDropdown === 'sort' ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                    </button>
+                    <div x-show="openDropdown === 'sort'" x-cloak x-transition.origin.top.left
+                         class="absolute left-0 mt-2 w-48 bg-white rounded-2xl shadow-xl border border-slate-200 py-1.5 z-40">
+                        @foreach($sortOptions as $sKey => $sLabel)
+                            <a href="{{ route('templates.index', array_merge(request()->except(['sort', 'page']), ['sort' => $sKey])) }}"
+                               class="block px-3.5 py-2 text-xs font-semibold hover:bg-slate-50 {{ $sort === $sKey || ($sKey === 'newest' && empty($sort)) ? 'text-[#20165c] bg-purple-50/50' : 'text-slate-700' }}">
+                                {{ $sLabel }}
+                            </a>
+                        @endforeach
                     </div>
-                @endif
-            </div>
-        </div>
+                </div>
 
-        <!-- TEMPLATES GRID -->
-        <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 relative z-0">
+                <!-- Reset Link (Clear All) -->
+                @if(request()->hasAny(['category', 'license', 'price', 'file_type', 'color', 'sort', 'q']))
+                    <a href="{{ route('templates.index') }}"
+                       class="px-2.5 py-1 text-xs font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 rounded-full transition-all inline-flex items-center gap-1 border border-rose-200 shrink-0"
+                       title="Reset all active filters">
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                        <span>Clear all</span>
+                    </a>
+                @endif
+
+            </div>
+
+            <!-- Right: View Controls (Count & Grid Density Toggle) -->
+            <div class="flex items-center gap-3 shrink-0">
+                <!-- Total Results Counter -->
+                <span class="text-xs font-medium text-slate-500 hidden md:inline-block whitespace-nowrap">
+                    Showing <strong class="text-slate-800 font-semibold">{{ number_format($templates->total()) }}</strong> templates
+                </span>
+
+                <!-- Grid Density Toggle Buttons -->
+                <div class="flex items-center p-0.5 bg-slate-100 rounded-xl border border-slate-200/80">
+                    <!-- 3-Column Spacious Grid Button -->
+                    <button type="button"
+                            @click="density = 'spacious'; localStorage.setItem('noksha_grid_density', 'spacious')"
+                            :class="density === 'spacious' ? 'bg-white text-[#20165c] shadow-xs' : 'text-slate-500 hover:text-slate-700'"
+                            class="p-1.5 rounded-lg transition-all cursor-pointer"
+                            title="3-Column Spacious Grid">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M2 4a1 1 0 011-1h3a1 1 0 011 1v12a1 1 0 01-1 1H3a1 1 0 01-1-1V4zm6 0a1 1 0 011-1h3a1 1 0 011 1v12a1 1 0 01-1 1H9a1 1 0 01-1-1V4zm6 0a1 1 0 011-1h3a1 1 0 011 1v12a1 1 0 01-1 1h-3a1 1 0 01-1-1V4z"/>
+                        </svg>
+                    </button>
+                    <!-- 4-Column Compact Grid Button -->
+                    <button type="button"
+                            @click="density = 'compact'; localStorage.setItem('noksha_grid_density', 'compact')"
+                            :class="density === 'compact' ? 'bg-white text-[#20165c] shadow-xs' : 'text-slate-500 hover:text-slate-700'"
+                            class="p-1.5 rounded-lg transition-all cursor-pointer"
+                            title="4-Column Compact Grid">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M2 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1H3a1 1 0 01-1-1V4zm5 0a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1H8a1 1 0 01-1-1V4zm5 0a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4zm5 0a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- 2. FULL-WIDTH ASSET SHOWCASE GRID (NO SIDEBAR, FREEEPIK / MAGNIFIC STYLE)   -->
+    <!-- ========================================================================= -->
+    <main class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Active Search Banner (if keyword search is active) -->
+        @if(!empty($queryStr))
+            <div class="mb-6 p-4 rounded-2xl bg-purple-50/60 border border-purple-200/80 flex items-center justify-between gap-4 flex-wrap">
+                <div class="flex items-center gap-2 text-sm text-slate-700">
+                    <svg class="w-4 h-4 text-[#20165c]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                    <span>Showing matching assets for <strong class="text-[#20165c]">"{{ $queryStr }}"</strong> ({{ number_format($templates->total()) }} found)</span>
+                </div>
+                <a href="{{ route('templates.index', request()->except(['q', 'page'])) }}" 
+                   class="inline-flex items-center gap-1.5 text-xs text-rose-600 hover:text-rose-700 font-semibold hover:underline">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    <span>Clear search</span>
+                </a>
+            </div>
+        @endif
+
+        <!-- Responsive Grid with Density Switcher -->
+        <div :class="density === 'spacious' ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6' : 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6'">
             @forelse($templates as $template)
-                <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-md hover:border-[#20165c]/30 transition duration-200 flex flex-col justify-between group">
+                <div class="group bg-white rounded-2xl border border-slate-200/75 overflow-hidden hover:shadow-xl hover:shadow-[#20165c]/6 hover:-translate-y-0.5 transition-all duration-300 flex flex-col justify-between relative">
+                    
                     <div>
-                        <!-- Thumbnail Box -->
-                        <div class="relative aspect-video overflow-hidden bg-slate-100">
-                            <img src="{{ $template->thumbnail_url }}" alt="{{ $template->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" onerror="this.src='{{ asset('images/logo.png') }}'">
-                            
-                            <!-- Category Badge -->
-                            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white/95 text-slate-700 border border-slate-200 shadow-xs backdrop-blur-md">
-                                {{ $template->category?->name ?? 'Design' }}
-                            </span>
+                        <!-- Large Preview Thumbnail (aspect-[4/3]) -->
+                        <div class="aspect-[4/3] bg-slate-100 relative overflow-hidden block">
+                            <a href="{{ route('templates.show', $template->id) }}" class="block w-full h-full">
+                                <img src="{{ $template->thumbnail_url }}" 
+                                     alt="{{ $template->title }}" 
+                                     class="object-cover w-full h-full group-hover:scale-105 transition-transform duration-500"
+                                     onerror="this.src='{{ asset('images/logo.png') }}'">
+                            </a>
+
+                            <!-- Top-Left Badges: Format & Free Status -->
+                            <div class="absolute top-3 left-3 flex items-center gap-1.5 z-10 pointer-events-none">
+                                @if($template->price == 0 || !$template->is_paid)
+                                    <span class="bg-[#10b981] text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full shadow-sm tracking-wide">
+                                        FREE
+                                    </span>
+                                @endif
+                                <span class="bg-[#20165c]/85 backdrop-blur-md text-white text-[10px] font-semibold tracking-wider uppercase px-2 py-0.5 rounded-full shadow-sm">
+                                    {{ strtoupper($template->file_type ?: 'FIG') }}
+                                </span>
+                            </div>
+
+                            <!-- Top-Right Hover Action: Circular Wishlist Button -->
+                            <div class="absolute top-3 right-3 z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                                @auth
+                                    <form action="{{ route('wishlist.store', $template->id) }}" method="POST" class="m-0 p-0">
+                                        @csrf
+                                        <button type="submit" 
+                                                class="w-8 h-8 rounded-full bg-white/95 backdrop-blur shadow-sm flex items-center justify-center text-[#20165c] hover:text-[#f47402] hover:scale-110 transition cursor-pointer" 
+                                                title="Save to Wishlist">
+                                            <i class="bi bi-heart text-xs"></i>
+                                        </button>
+                                    </form>
+                                @else
+                                    <a href="{{ route('login') }}" 
+                                       class="w-8 h-8 rounded-full bg-white/95 backdrop-blur shadow-sm flex items-center justify-center text-[#20165c] hover:text-[#f47402] hover:scale-110 transition" 
+                                       title="Save to Wishlist">
+                                        <i class="bi bi-heart text-xs"></i>
+                                    </a>
+                                @endauth
+                            </div>
+
+                            <!-- Bottom Hover Bar: Quick View & Download -->
+                            <div class="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/75 via-black/35 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-300 flex items-center justify-center pointer-events-none">
+                                <a href="{{ route('templates.show', $template->id) }}" 
+                                   class="pointer-events-auto px-4 py-1.5 rounded-xl text-xs font-bold text-white bg-[#20165c]/95 hover:bg-[#20165c] backdrop-blur shadow-md flex items-center gap-1.5 transform translate-y-2 group-hover:translate-y-0 transition-all duration-300">
+                                    <span>View & Download</span>
+                                    <i class="bi bi-arrow-right text-xs"></i>
+                                </a>
+                            </div>
                         </div>
 
-                        <!-- Card Body -->
-                        <div class="p-4">
-                            <h3 class="text-sm font-bold text-[#121826] truncate block group-hover:text-[#20165c] transition-colors" title="{{ $template->title }}">
-                                {{ $template->title }}
-                            </h3>
-
-                            <div class="flex items-center gap-2 mt-2 text-xs text-slate-500">
-                                @if($template->owner)
-                                    <span class="inline-flex items-center gap-1">by <strong class="text-slate-700">{{ $template->owner->name }}</strong>
-                                        @if($template->owner->isKycVerified())
-                                            <i class="bi bi-patch-check-fill text-emerald-500 text-[11px]" title="Verified Creator"></i>
+                        <!-- Minimalist Card Footer -->
+                        <div class="p-3.5 flex items-center justify-between gap-3 bg-white">
+                            <div class="min-w-0 flex-1">
+                                <a href="{{ route('templates.show', $template->id) }}" 
+                                   class="font-semibold text-[#20165c] text-sm truncate block hover:text-[#f47402] transition-colors" 
+                                   title="{{ $template->title }}">
+                                    {{ $template->title }}
+                                </a>
+                                <div class="flex items-center gap-1 text-xs text-slate-500 mt-1 truncate">
+                                    <span class="truncate">by 
+                                        @if($template->owner)
+                                            <a href="{{ route('user.profile', $template->owner->username ?: $template->owner->id) }}" class="text-slate-700 hover:text-[#20165c] font-medium">
+                                                {{ $template->owner->name }}
+                                            </a>
+                                        @else
+                                            <span class="text-slate-700 font-medium">Noksha Creator</span>
                                         @endif
                                     </span>
+                                    @if($template->owner && $template->owner->isKycVerified())
+                                        <i class="bi bi-patch-check-fill text-emerald-500 text-[11px] shrink-0" title="Verified Creator"></i>
+                                    @endif
+                                </div>
+                            </div>
+
+                            <!-- Price Tag -->
+                            <div class="text-right shrink-0">
+                                @if($template->price == 0 || !$template->is_paid)
+                                    <span class="text-[#10b981] font-bold text-sm font-sans">Free</span>
                                 @else
-                                    <span>by <strong class="text-slate-700">Noksha Creator</strong></span>
+                                    <span class="text-[#20165c] font-bold text-sm font-sans">৳{{ number_format($template->price) }}</span>
                                 @endif
                             </div>
                         </div>
                     </div>
 
-                    <!-- Card Footer -->
-                    <div class="p-4 pt-3 border-t border-slate-200 flex items-center justify-between mt-auto">
-                        <span class="text-base font-extrabold text-[#f47402] font-mono">
-                            {{ $template->price == 0 ? 'Free' : '৳' . number_format($template->price, 2) }}
-                        </span>
-
-                        <div class="flex items-center gap-2">
-                            <a href="{{ route('templates.show', $template->id) }}" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-[#20165c] hover:bg-[#181045] shadow-sm transition-all">
-                                View
-                            </a>
-                        </div>
-                    </div>
                 </div>
             @empty
-                <!-- ELEGANT DYNAMIC ZERO-STATE -->
-                <div class="col-span-full bg-slate-50 border border-slate-200 rounded-2xl p-12 text-center">
+                <!-- Polished Empty State -->
+                <div class="col-span-full bg-slate-50 border border-slate-200/80 rounded-3xl p-12 sm:p-16 text-center my-6">
                     <div class="w-16 h-16 rounded-2xl bg-[#20165c]/10 border border-[#20165c]/20 text-[#20165c] mx-auto flex items-center justify-center mb-4">
                         <svg class="w-8 h-8 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
                     </div>
-                    <h3 class="text-lg font-bold text-[#121826]">No creations published yet</h3>
-                    <p class="text-xs text-slate-500 mt-1.5 max-w-md mx-auto">Upload your first design asset to start showcasing your portfolio and earning royalties.</p>
+                    <h3 class="text-lg sm:text-xl font-bold text-[#121826]">No templates found matching your criteria</h3>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-2 max-w-md mx-auto">Try adjusting or clearing your category, license, format, color, or search filters to explore the rest of the marketplace.</p>
                     <div class="mt-6 flex items-center justify-center gap-3">
-                        <a href="{{ route('dashboard', ['tab' => 'upload']) }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-[#20165c] hover:bg-[#181045] shadow-lg transition-all">
-                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                            <span>Upload New Asset</span>
-                        </a>
-                        <a href="{{ route('templates.index') }}" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:text-[#20165c] bg-white border border-slate-200 hover:bg-slate-50 shadow-xs transition-all">
+                        <a href="{{ route('templates.index') }}" 
+                           class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-[#20165c] hover:bg-[#181045] shadow-md transition-all">
+                            <i class="bi bi-arrow-clockwise"></i>
                             <span>Reset Filters</span>
                         </a>
                     </div>
@@ -114,13 +339,13 @@
             @endforelse
         </div>
 
-        <!-- PAGINATION -->
+        <!-- Pagination -->
         @if($templates->hasPages())
-            <div class="pt-4">
+            <div class="pt-8 pb-12 flex justify-center">
                 {{ $templates->links() }}
             </div>
         @endif
 
-    </div>
+    </main>
 </div>
 @endsection
