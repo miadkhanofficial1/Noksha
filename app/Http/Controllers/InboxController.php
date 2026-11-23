@@ -15,6 +15,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -1239,7 +1240,7 @@ class InboxController extends Controller
     }
 
     /**
-     * Lightweight AJAX polling endpoint for live inbox updates.
+     * Lightweight AJAX polling and sync endpoint for live inbox updates.
      */
     public function pollMessages(Conversation $conversation, Request $request): JsonResponse
     {
@@ -1248,6 +1249,9 @@ class InboxController extends Controller
         if (!$conversation->isParticipant($user) && !$user->isAdmin()) {
             return response()->json(['status' => 'error', 'message' => 'Unauthorized'], 403);
         }
+
+        // Keep auth user marked as online
+        Cache::put("user_online_{$user->id}", now()->toIso8601String(), now()->addMinutes(2));
 
         // Auto-complete check: if order delivered for >= 3 days without dispute
         $this->checkAndAutoComplete($conversation->activeOrder);
@@ -1275,15 +1279,30 @@ class InboxController extends Controller
         $conversation->refresh();
         $activeOrder = $conversation->activeOrder;
 
+        $otherUser = $conversation->getOtherParticipant($user);
+        $isOtherTyping = false;
+        $isOtherOnline = false;
+        $lastSeen = null;
+
+        if ($otherUser) {
+            $isOtherTyping = Cache::has("typing_{$conversation->id}_{$otherUser->id}");
+            $isOtherOnline = Cache::has("user_online_{$otherUser->id}") || ($otherUser->is_available ?? false);
+            $lastSeen = Cache::get("user_online_{$otherUser->id}");
+        }
+
+        $latestThreadMsg = $conversation->messages()->latest('id')->first();
+
         return response()->json([
             'status' => 'success',
             'latest_id' => $messages->last()?->id ?? $afterId,
             'messages' => $messages->map(function ($msg) use ($user) {
                 return [
                     'id' => $msg->id,
+                    'conversation_id' => $msg->conversation_id,
                     'sender_id' => $msg->sender_id,
                     'is_me' => (int) $msg->sender_id === (int) $user->id,
                     'sender_name' => $msg->sender->name ?? 'User',
+                    'sender_initials' => $msg->sender ? $msg->sender->initials : 'U',
                     'body' => $msg->body,
                     'message_type' => $msg->message_type,
                     'metadata' => $msg->metadata,
@@ -1295,6 +1314,15 @@ class InboxController extends Controller
                     ]),
                 ];
             }),
+            'other_user' => $otherUser ? [
+                'id' => $otherUser->id,
+                'name' => $otherUser->name,
+                'initials' => $otherUser->initials,
+                'avatar_url' => $otherUser->avatar_url,
+                'is_online' => $isOtherOnline,
+                'last_seen' => $lastSeen,
+            ] : null,
+            'is_other_user_typing' => $isOtherTyping,
             'active_order' => $activeOrder ? [
                 'id' => $activeOrder->id,
                 'order_code' => $activeOrder->order_code ?? $activeOrder->order_number,
@@ -1304,7 +1332,39 @@ class InboxController extends Controller
                 'delivered_at' => $activeOrder->delivered_at?->toIso8601String(),
             ] : null,
             'is_frozen' => (bool) $conversation->is_frozen,
+            'conversation_sidebar' => [
+                'id' => $conversation->id,
+                'last_message' => $latestThreadMsg?->body,
+                'last_message_sender_id' => $latestThreadMsg?->sender_id,
+                'last_message_at' => $conversation->last_message_at ? $conversation->last_message_at->diffForHumans(null, true) : '',
+                'unread_count' => 0,
+            ],
         ]);
+    }
+
+    /**
+     * Alias for pollMessages to serve standard /sync contract.
+     */
+    public function sync(Conversation $conversation, Request $request): JsonResponse
+    {
+        return $this->pollMessages($conversation, $request);
+    }
+
+    /**
+     * Track live typing indicator status for conversation participant.
+     */
+    public function typing(Conversation $conversation, Request $request): JsonResponse
+    {
+        $user = Auth::user();
+
+        if (!$conversation->isParticipant($user) && !$user->isAdmin()) {
+            return response()->json(['status' => 'error', 'message' => 'Unauthorized'], 403);
+        }
+
+        Cache::put("typing_{$conversation->id}_{$user->id}", true, now()->addSeconds(4));
+        Cache::put("user_online_{$user->id}", now()->toIso8601String(), now()->addMinutes(2));
+
+        return response()->json(['status' => 'ok', 'is_typing' => true]);
     }
 
     /**

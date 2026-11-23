@@ -335,9 +335,13 @@ Route::middleware('auth')->group(function () {
     Route::delete('/chat/{conversation}', [MessageController::class, 'destroy'])->name('chat.destroy');
     Route::delete('/conversations/{conversation}', [MessageController::class, 'destroy'])->name('conversations.destroy');
     Route::get('/inbox/{conversation}/poll', [InboxController::class, 'pollMessages'])->name('inbox.poll');
+    Route::get('/inbox/{conversation}/sync', [InboxController::class, 'pollMessages'])->name('inbox.sync');
+    Route::post('/inbox/{conversation}/typing', [InboxController::class, 'typing'])->name('inbox.typing');
     Route::post('/inbox/{conversation}/messages', [MessageController::class, 'store'])->name('inbox.messages.store');
     Route::post('/inbox/{conversation}/send', [MessageController::class, 'store'])->name('chat.send');
     Route::post('/chat/{conversation}/send', [MessageController::class, 'store'])->name('chat.send.direct');
+    Route::get('/chat/{conversation}/sync', [InboxController::class, 'pollMessages'])->name('chat.sync');
+    Route::post('/chat/{conversation}/typing', [InboxController::class, 'typing'])->name('chat.typing');
     Route::get('/chat/{identifier}', [MessageController::class, 'show'])->name('chat.show');
     Route::get('/chat', [MessageController::class, 'index'])->name('chat.index');
     Route::post('/inbox/{conversation}/freeze', [InboxController::class, 'freeze'])->name('inbox.freeze');

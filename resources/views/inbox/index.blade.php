@@ -96,7 +96,7 @@
                             $isSupport = $conv->conversation_type === 'system_support';
                             $unread = $conv->unread_count ?? 0;
                         @endphp
-                        <div class="conversation-thread-item group relative p-3 hover:bg-slate-100 transition-colors {{ $isActive ? 'bg-purple-50/80 border-l-4 border-[#20165c]' : '' }}" data-search-name="{{ strtolower($convOther->name ?? 'support') }}" data-search-text="{{ strtolower($latestMsg->body ?? '') }}">
+                        <div class="conversation-thread-item group relative p-3 hover:bg-slate-100 transition-colors {{ $isActive ? 'bg-purple-50/80 border-l-4 border-[#20165c]' : '' }}" data-conversation-id="{{ $conv->id }}" data-search-name="{{ strtolower($convOther->name ?? 'support') }}" data-search-text="{{ strtolower($latestMsg->body ?? '') }}">
                             <div class="flex items-center gap-3">
                                 
                                 {{-- Avatar & Online dot --}}
@@ -130,7 +130,7 @@
                                             {{ $isSupport ? 'Official System Notice' : ($convOther->name ?? 'User') }}
                                         </a>
                                         <div class="flex items-center gap-1.5 shrink-0">
-                                            <span class="text-[10px] text-slate-500">
+                                            <span id="sidebarTime-{{ $conv->id }}" class="text-[10px] text-slate-500">
                                                 {{ $conv->last_message_at ? $conv->last_message_at->diffForHumans(null, true) : '' }}
                                             </span>
 
@@ -162,18 +162,16 @@
                                     </div>
 
                                     <a href="{{ route('inbox.show', $conv->id) }}" class="flex items-center justify-between gap-2 text-decoration-none">
-                                        <p class="text-[11px] text-slate-500 truncate mb-0 max-w-[190px]">
+                                        <p id="sidebarSnippet-{{ $conv->id }}" class="text-[11px] text-slate-500 truncate mb-0 max-w-[190px]">
                                             @if($latestMsg)
                                                 {{ $latestMsg->sender_id === auth()->id() ? 'You: ' : '' }}{{ $latestMsg->body }}
                                             @else
                                                 <span class="italic text-slate-500">No messages yet</span>
                                             @endif
                                         </p>
-                                        @if($unread > 0)
-                                            <span class="shrink-0 w-4 h-4 rounded-full bg-[#f47402] text-white font-bold text-[9px] flex items-center justify-center shadow-sm">
-                                                {{ $unread }}
-                                            </span>
-                                        @endif
+                                        <span id="sidebarUnread-{{ $conv->id }}" class="shrink-0 w-4 h-4 rounded-full bg-[#f47402] text-white font-bold text-[9px] flex items-center justify-center shadow-sm {{ $unread > 0 ? '' : 'hidden' }}">
+                                            {{ $unread > 0 ? $unread : '' }}
+                                        </span>
                                     </a>
                                 </div>
 
@@ -224,7 +222,7 @@
                                     </div>
                                 @endif
                                 @if(!$isSupportThread)
-                                    <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full {{ ($counterpart->is_available ?? true) ? 'bg-emerald-500' : 'bg-slate-500' }} border-2 border-white"></span>
+                                    <span id="headerAvatarStatusDot" class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full {{ ($counterpart->is_available ?? true) ? 'bg-[#10b981]' : 'bg-slate-400' }} border-2 border-white transition-colors duration-300"></span>
                                 @endif
                             </div>
 
@@ -243,7 +241,12 @@
                                     @endif
                                 </div>
                                 <div class="flex items-center gap-2 text-[10px] text-slate-400">
-                                    <span>{{ ($counterpart->is_available ?? true) ? '🟢 Available for Hire' : '⚪ Currently Away' }}</span>
+                                    <span id="headerPresenceStatusContainer" class="flex items-center gap-1.5 font-medium">
+                                        <span id="headerPresenceDot" class="w-2 h-2 rounded-full {{ ($counterpart->is_available ?? true) ? 'bg-[#10b981]' : 'bg-slate-400' }} transition-colors duration-300"></span>
+                                        <span id="headerPresenceText" class="{{ ($counterpart->is_available ?? true) ? 'text-emerald-700' : 'text-slate-500' }}">
+                                            {{ ($counterpart->is_available ?? true) ? '● Online' : 'Currently Away' }}
+                                        </span>
+                                    </span>
                                     <span>&bull;</span>
                                     <span>Escrow Protected</span>
                                     @if($counterpart && $counterpart->hasReliabilityWarning())
@@ -439,7 +442,7 @@
                     @endif
 
                     {{-- 2.3 MESSAGE HISTORY STREAM (SCROLLABLE) --}}
-                    <div id="messageHistoryContainer" data-poll-url="{{ route('inbox.poll', $activeConversation->id) }}" data-latest-id="{{ $messages->last()?->id ?? 0 }}" data-order-status="{{ $activeOrder->status ?? '' }}" class="flex-1 overflow-y-auto max-h-[calc(100vh-280px)] p-4 space-y-3 scrollbar-thin scrollbar-thumb-slate-300 min-h-0 bg-white">
+                    <div id="messageHistoryContainer" data-poll-url="{{ route('inbox.poll', $activeConversation->id) }}" data-sync-url="{{ route('inbox.sync', $activeConversation->id) }}" data-typing-url="{{ route('inbox.typing', $activeConversation->id) }}" data-latest-id="{{ $messages->last()?->id ?? 0 }}" data-order-status="{{ $activeOrder->status ?? '' }}" class="flex-1 overflow-y-auto max-h-[calc(100vh-280px)] p-4 space-y-3 scrollbar-thin scrollbar-thumb-slate-300 min-h-0 bg-white">
                         @forelse($messages as $msg)
                             @php
                                 $isMe = (int) $msg->sender_id === (int) auth()->id();
@@ -754,6 +757,18 @@
                             </div>
                         @endif
 
+                        {{-- Messenger-Style Live Typing Indicator Bubble --}}
+                        <div id="typingIndicatorBubble" class="hidden items-end gap-2.5 my-2">
+                            <div class="w-7 h-7 rounded-xl bg-slate-200 border border-slate-300 flex items-center justify-center text-[10px] text-slate-700 font-bold shrink-0">
+                                {{ strtoupper(substr($counterpart->name ?? 'U', 0, 1)) }}
+                            </div>
+                            <div class="bg-slate-100 border border-slate-200/80 rounded-2xl rounded-bl-sm px-4 py-3 inline-flex items-center gap-1.5 shadow-sm">
+                                <span class="w-2 h-2 rounded-full bg-[#20165c]/60 animate-bounce" style="animation-delay: 0ms;"></span>
+                                <span class="w-2 h-2 rounded-full bg-[#20165c]/60 animate-bounce" style="animation-delay: 150ms;"></span>
+                                <span class="w-2 h-2 rounded-full bg-[#20165c]/60 animate-bounce" style="animation-delay: 300ms;"></span>
+                            </div>
+                        </div>
+
                     </div>
 
                     {{-- 2.4 CHAT INPUT AREA --}}
@@ -764,7 +779,7 @@
                     @else
                         <!-- Chat Input Area (Always Active & Frictionless) -->
                         <div class="p-4 bg-white border-t border-slate-200 sticky bottom-0 z-20 shrink-0">
-                            <form id="chatMessageForm" action="{{ route('chat.send', $activeConversation->id) }}" method="POST" enctype="multipart/form-data" class="flex items-center gap-2.5">
+                            <form id="chatMessageForm" action="{{ route('chat.send', $activeConversation->id) }}" method="POST" enctype="multipart/form-data" class="flex items-center gap-2.5" data-no-loader="true">
                                 @csrf
                                 <input type="hidden" name="is_funded" id="isFundedFlag" value="{{ $isFunded ? '1' : '0' }}">
                                 <input type="hidden" name="is_funded_in_progress" id="isFundedInProgressFlag" value="{{ $isFundedInProgress ? '1' : '0' }}">
@@ -778,17 +793,17 @@
                                 @endif
 
                                 <!-- Attachment Button -->
-                                <label for="chat_file" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 cursor-pointer border border-slate-200 transition shrink-0" title="Attach file">
+                                <label for="chat_file" id="chatFileLabel" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 cursor-pointer border border-slate-200 transition shrink-0" title="Attach file">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path></svg>
                                     <input type="file" id="chat_file" name="attachment" class="hidden">
                                 </label>
 
                                 <!-- Text Input Field -->
-                                <input type="text" name="message" id="messageInput" placeholder="Type your message to {{ $counterpart->name ?? 'recipient' }}..." required
+                                <input type="text" name="message" id="messageInput" placeholder="Type your message to {{ $counterpart->name ?? 'recipient' }}..." autocomplete="off" required
                                        class="flex-1 bg-slate-50 border border-slate-300 focus:border-[#20165c] focus:ring-1 focus:ring-[#20165c] rounded-xl px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none transition">
 
                                 <!-- Send Button -->
-                                <button type="submit" class="px-5 py-2.5 bg-[#20165c] hover:bg-[#181045] text-white text-sm font-semibold rounded-xl flex items-center gap-2 transition shadow-sm shrink-0">
+                                <button type="submit" id="chatSendBtn" class="px-5 py-2.5 bg-[#20165c] hover:bg-[#181045] text-white text-sm font-semibold rounded-xl flex items-center gap-2 transition shadow-sm shrink-0 cursor-pointer">
                                     <span>Send</span>
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
                                 </button>
@@ -1379,15 +1394,37 @@ document.addEventListener('DOMContentLoaded', function () {
         setInterval(updateCountdown, 1000);
     }
 
-    // 4. Form Submit Anti-Bypass Guard
+    // Global Chat Scope Variables
+    const activeConversationId = {{ $activeConversation ? $activeConversation->id : 'null' }};
+    const currentUserId = {{ auth()->id() ?? 'null' }};
+
+    // 4. Asynchronous AJAX Message Send with Optimistic Instant Append & Anti-Bypass Guard
     const messageForm = document.getElementById('chatMessageForm');
+    const messageInput = document.getElementById('messageInput');
+    const chatFileInput = document.getElementById('chat_file');
+    const chatFileLabel = document.getElementById('chatFileLabel');
+
+    if (chatFileInput && chatFileLabel) {
+        chatFileInput.addEventListener('change', function () {
+            if (this.files && this.files.length > 0) {
+                chatFileLabel.classList.add('bg-indigo-100', 'text-[#20165c]', 'border-[#20165c]');
+                chatFileLabel.title = `Attached: ${this.files[0].name}`;
+            } else {
+                chatFileLabel.classList.remove('bg-indigo-100', 'text-[#20165c]', 'border-[#20165c]');
+                chatFileLabel.title = 'Attach file';
+            }
+        });
+    }
+
     if (messageForm) {
         messageForm.addEventListener('submit', function (e) {
-            const bodyInput = document.getElementById('messageInput');
-            const text = (bodyInput ? bodyInput.value : '').trim();
+            e.preventDefault();
+
+            const text = (messageInput ? messageInput.value : '').trim();
+            const file = chatFileInput?.files?.[0];
             const isFunded = document.getElementById('isFundedFlag')?.value === '1';
 
-            // If order is not funded, check for sensitive contact info
+            // 4.1 Anti-Bypass Security Guard (Prior to Order Funding)
             if (!isFunded && text !== '') {
                 const phoneRegex = /(?:\+?880?|01)\d{8,9}|\b(?:\+?88|01)?\d{9,11}\b|\b\d{10,14}\b/;
                 const emailRegex = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/;
@@ -1399,7 +1436,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 const hasLink = linkRegex.test(text);
 
                 if (hasPhone || hasEmail || hasLink) {
-                    e.preventDefault();
                     if (typeof showNokshaToast === 'function') {
                         showNokshaToast('⚠️ Security Policy Alert: Sharing personal phone numbers, email addresses, or external links outside Noksha is strictly prohibited.', 'error');
                     } else {
@@ -1408,24 +1444,174 @@ document.addEventListener('DOMContentLoaded', function () {
                     return false;
                 }
             }
+
+            if (!text && !file) {
+                return false;
+            }
+
+            // 4.2 Optimistic Instant Append to Chat Stream
+            const tempText = text;
+            const tempFile = file;
+
+            // Clear inputs immediately
+            if (messageInput) messageInput.value = '';
+            if (chatFileInput) chatFileInput.value = '';
+            if (chatFileLabel) {
+                chatFileLabel.classList.remove('bg-indigo-100', 'text-[#20165c]', 'border-[#20165c]');
+                chatFileLabel.title = 'Attach file';
+            }
+
+            const optimisticDiv = document.createElement('div');
+            const optimisticId = 'temp-' + Date.now();
+            optimisticDiv.dataset.optimisticId = optimisticId;
+            optimisticDiv.className = 'flex justify-end items-end gap-2.5';
+
+            let filePreviewHtml = '';
+            if (tempFile) {
+                filePreviewHtml = `
+                    <div class="mt-2 pt-2 border-t border-indigo-500/40 text-[11px] font-mono text-indigo-200 flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>
+                        <span class="truncate">${escapeHtml(tempFile.name)}</span>
+                    </div>
+                `;
+            }
+
+            const timeNow = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            optimisticDiv.innerHTML = `
+                <div class="max-w-[75%] sm:max-w-md bg-[#20165c] text-white rounded-2xl rounded-tr-sm p-3.5 shadow-sm">
+                    ${tempText ? `<p class="text-xs leading-relaxed whitespace-pre-wrap break-words mb-1">${escapeHtml(tempText)}</p>` : ''}
+                    ${filePreviewHtml}
+                    <div class="flex justify-end items-center gap-1 mt-1 text-[9px] text-indigo-200">
+                        <span>${timeNow}</span>
+                        <span class="opacity-80">✓</span>
+                    </div>
+                </div>
+            `;
+
+            if (historyContainer) {
+                const typingBubble = document.getElementById('typingIndicatorBubble');
+                if (typingBubble && historyContainer.contains(typingBubble)) {
+                    historyContainer.insertBefore(optimisticDiv, typingBubble);
+                } else {
+                    historyContainer.appendChild(optimisticDiv);
+                }
+                historyContainer.scrollTop = historyContainer.scrollHeight;
+            }
+
+            // Update Left Sidebar Preview Instantly
+            if (activeConversationId) {
+                const snippetEl = document.getElementById(`sidebarSnippet-${activeConversationId}`);
+                if (snippetEl) {
+                    snippetEl.textContent = 'You: ' + (tempText || (tempFile ? 'Sent an attachment' : ''));
+                }
+                const timeEl = document.getElementById(`sidebarTime-${activeConversationId}`);
+                if (timeEl) {
+                    timeEl.textContent = 'just now';
+                }
+            }
+
+            // 4.3 Asynchronous AJAX Request
+            const formData = new FormData(this);
+            if (tempText) {
+                formData.set('body', tempText);
+                formData.set('message', tempText);
+            }
+            if (tempFile) {
+                formData.set('attachment', tempFile);
+            }
+
+            fetch(this.action, {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '{{ csrf_token() }}'
+                },
+                body: formData
+            })
+            .then(res => {
+                if (!res.ok) {
+                    return res.json().then(errData => {
+                        throw new Error(errData.message || 'Failed to dispatch message');
+                    });
+                }
+                return res.json();
+            })
+            .then(data => {
+                if (data.status === 'success' || data.success) {
+                    const msgData = data.data || data.message;
+                    if (msgData && msgData.id) {
+                        optimisticDiv.dataset.msgId = msgData.id;
+                        delete optimisticDiv.dataset.optimisticId;
+                        if (msgData.id > latestMsgId) {
+                            latestMsgId = msgData.id;
+                        }
+                    }
+                } else {
+                    optimisticDiv.remove();
+                    if (typeof showNokshaToast === 'function') {
+                        showNokshaToast(data.message || 'Failed to dispatch message', 'error');
+                    } else {
+                        alert(data.message || 'Failed to dispatch message');
+                    }
+                }
+            })
+            .catch(err => {
+                optimisticDiv.remove();
+                if (typeof showNokshaToast === 'function') {
+                    showNokshaToast(err.message || 'Network error while dispatching message', 'error');
+                } else {
+                    alert(err.message || 'Network error while dispatching message');
+                }
+            });
+
+            return false;
         });
     }
 
-    // 5. Lightweight AJAX Polling for Live Inbox Updates (every 4 seconds)
-    if (historyContainer && historyContainer.dataset.pollUrl) {
-        const pollUrl = historyContainer.dataset.pollUrl;
-        let latestMsgId = parseInt(historyContainer.dataset.latestId || '0', 10);
-        const currentOrderStatus = historyContainer.dataset.orderStatus || '';
+    // 4.4 Live Messenger-Style Typing Detection & Dispatch
+    let lastTypingTime = 0;
+    const typingUrl = historyContainer ? historyContainer.dataset.typingUrl : null;
+    if (messageInput && typingUrl) {
+        messageInput.addEventListener('input', function () {
+            const now = Date.now();
+            if (now - lastTypingTime > 1500 && this.value.trim().length > 0) {
+                lastTypingTime = now;
+                fetch(typingUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '{{ csrf_token() }}'
+                    },
+                    body: JSON.stringify({ is_typing: true })
+                }).catch(() => {});
+            }
+        });
+    }
 
-        function pollNewMessages() {
-            fetch(`${pollUrl}?after_id=${latestMsgId}`, {
+    // 5. Real-Time Incoming Message Sync & Live Online Status (Polling Every 1.5s)
+    let latestMsgId = parseInt(historyContainer?.dataset.latestId || '0', 10);
+    const syncUrl = historyContainer?.dataset.syncUrl || historyContainer?.dataset.pollUrl;
+
+    if (historyContainer && syncUrl) {
+        const currentOrderStatus = historyContainer.dataset.orderStatus || '';
+        let isPolling = false;
+
+        function pollSync() {
+            if (isPolling) return;
+            isPolling = true;
+
+            fetch(`${syncUrl}?after_id=${latestMsgId}`, {
                 headers: {
                     'X-Requested-With': 'XMLHttpRequest',
                     'Accept': 'application/json'
                 }
             })
             .then(res => {
-                if (!res.ok) throw new Error('Poll failed');
+                if (!res.ok) throw new Error('Sync failed');
                 return res.json();
             })
             .then(data => {
@@ -1436,23 +1622,116 @@ document.addEventListener('DOMContentLoaded', function () {
                         return;
                     }
 
+                    // 1. Process Incoming Messages
                     if (data.messages && data.messages.length > 0) {
+                        let hasNewIncoming = false;
                         data.messages.forEach(msg => {
                             if (!document.querySelector(`[data-msg-id="${msg.id}"]`)) {
                                 appendPolledMessage(msg, historyContainer);
+                                hasNewIncoming = true;
                             }
                             if (msg.id > latestMsgId) {
                                 latestMsgId = msg.id;
                             }
                         });
-                        historyContainer.scrollTop = historyContainer.scrollHeight;
+                        if (hasNewIncoming) {
+                            historyContainer.scrollTop = historyContainer.scrollHeight;
+                            hideTypingIndicator();
+                        }
+                    }
+
+                    // 2. Typing Indicator Handling
+                    if (data.is_other_user_typing) {
+                        showTypingIndicator();
+                    } else {
+                        hideTypingIndicator();
+                    }
+
+                    // 3. Online Presence Status Update in Header
+                    if (data.other_user && !data.is_other_user_typing) {
+                        updateHeaderPresence(data.other_user.is_online);
+                    }
+
+                    // 4. Update Conversation Sidebar Snippet & Badges
+                    if (data.conversation_sidebar && activeConversationId) {
+                        const snippetEl = document.getElementById(`sidebarSnippet-${activeConversationId}`);
+                        if (snippetEl && data.conversation_sidebar.last_message) {
+                            const isMe = data.conversation_sidebar.last_message_sender_id === currentUserId;
+                            snippetEl.textContent = (isMe ? 'You: ' : '') + data.conversation_sidebar.last_message;
+                        }
+                        const timeEl = document.getElementById(`sidebarTime-${activeConversationId}`);
+                        if (timeEl && data.conversation_sidebar.last_message_at) {
+                            timeEl.textContent = data.conversation_sidebar.last_message_at;
+                        }
+                        const unreadEl = document.getElementById(`sidebarUnread-${activeConversationId}`);
+                        if (unreadEl) {
+                            unreadEl.classList.add('hidden');
+                            unreadEl.textContent = '';
+                        }
                     }
                 }
             })
-            .catch(() => {});
+            .catch(() => {})
+            .finally(() => {
+                isPolling = false;
+            });
         }
 
-        setInterval(pollNewMessages, 4000);
+        setInterval(pollSync, 1500);
+    }
+
+    // Typing and Presence Helper Functions
+    function showTypingIndicator() {
+        const bubble = document.getElementById('typingIndicatorBubble');
+        if (bubble) {
+            bubble.classList.remove('hidden');
+            bubble.classList.add('flex');
+            if (historyContainer && bubble.parentElement === historyContainer) {
+                historyContainer.appendChild(bubble);
+            }
+            const isNearBottom = historyContainer.scrollHeight - historyContainer.scrollTop - historyContainer.clientHeight < 150;
+            if (isNearBottom) {
+                historyContainer.scrollTop = historyContainer.scrollHeight;
+            }
+        }
+        const headerPresenceText = document.getElementById('headerPresenceText');
+        const headerPresenceDot = document.getElementById('headerPresenceDot');
+        if (headerPresenceText) {
+            headerPresenceText.innerHTML = '<span class="text-[#20165c] font-semibold italic animate-pulse">typing...</span>';
+        }
+        if (headerPresenceDot) {
+            headerPresenceDot.className = 'w-2 h-2 rounded-full bg-[#20165c] animate-ping';
+        }
+    }
+
+    function hideTypingIndicator() {
+        const bubble = document.getElementById('typingIndicatorBubble');
+        if (bubble) {
+            bubble.classList.add('hidden');
+            bubble.classList.remove('flex');
+        }
+    }
+
+    function updateHeaderPresence(isOnline) {
+        const headerPresenceText = document.getElementById('headerPresenceText');
+        const headerPresenceDot = document.getElementById('headerPresenceDot');
+        const headerAvatarStatusDot = document.getElementById('headerAvatarStatusDot');
+
+        if (headerPresenceText) {
+            if (isOnline) {
+                headerPresenceText.className = 'text-emerald-700 font-medium';
+                headerPresenceText.textContent = '● Online';
+            } else {
+                headerPresenceText.className = 'text-slate-500 font-medium';
+                headerPresenceText.textContent = 'Currently Away';
+            }
+        }
+        if (headerPresenceDot) {
+            headerPresenceDot.className = `w-2 h-2 rounded-full ${isOnline ? 'bg-[#10b981]' : 'bg-slate-400'}`;
+        }
+        if (headerAvatarStatusDot) {
+            headerAvatarStatusDot.className = `absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full ${isOnline ? 'bg-emerald-500' : 'bg-slate-400'} border-2 border-white`;
+        }
     }
 
     // 6. Global Escape key listener to dismiss open modals
@@ -1485,6 +1764,7 @@ function escapeHtml(str) {
 }
 
 function appendPolledMessage(msg, container) {
+    if (!container) return;
     const div = document.createElement('div');
     div.dataset.msgId = msg.id;
 
@@ -1518,9 +1798,10 @@ function appendPolledMessage(msg, container) {
                 `).join('') + `</div>`;
         }
 
+        const avatarInitial = escapeHtml(msg.sender_initials || (msg.sender_name || 'U').substring(0, 1).toUpperCase());
         const avatarHtml = msg.is_me ? '' : `
             <div class="w-7 h-7 rounded-xl bg-slate-200 border border-slate-300 flex items-center justify-center text-[10px] text-slate-700 font-bold shrink-0">
-                ${(msg.sender_name || 'U').substring(0, 1).toUpperCase()}
+                ${avatarInitial}
             </div>
         `;
 
@@ -1537,7 +1818,25 @@ function appendPolledMessage(msg, container) {
         `;
     }
 
-    container.appendChild(div);
+    const typingBubble = document.getElementById('typingIndicatorBubble');
+    if (typingBubble && container.contains(typingBubble)) {
+        container.insertBefore(div, typingBubble);
+    } else {
+        container.appendChild(div);
+    }
+
+    // Dynamic Left Sidebar Preview Update
+    const activeConv = msg.conversation_id || (window.NokshaChat ? window.NokshaChat.activeConversationId : null);
+    if (activeConv) {
+        const snippetEl = document.getElementById(`sidebarSnippet-${activeConv}`);
+        if (snippetEl) {
+            snippetEl.textContent = (msg.is_me ? 'You: ' : '') + (msg.body || 'Sent an attachment');
+        }
+        const timeEl = document.getElementById(`sidebarTime-${activeConv}`);
+        if (timeEl) {
+            timeEl.textContent = msg.created_at_human || 'just now';
+        }
+    }
 }
 
 // Modal open/close helpers

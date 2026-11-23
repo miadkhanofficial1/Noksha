@@ -9,6 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -185,12 +186,33 @@ class MessageController extends Controller
         // Touch conversation activity
         $conversation->update(['last_message_at' => now()]);
 
+        // Clear active typing indicator for sender and refresh online presence
+        Cache::forget("typing_{$conversation->id}_{$user->id}");
+        Cache::put("user_online_{$user->id}", now()->toIso8601String(), now()->addMinutes(2));
+
         if ($request->expectsJson() || $request->ajax()) {
             $message->load(['sender', 'attachments']);
             return response()->json([
                 'status' => 'success',
                 'message' => 'Message dispatched successfully.',
-                'data' => $message,
+                'data' => [
+                    'id' => $message->id,
+                    'conversation_id' => $message->conversation_id,
+                    'sender_id' => $message->sender_id,
+                    'is_me' => true,
+                    'sender_name' => $user->name,
+                    'sender_initials' => $user->initials,
+                    'sender_avatar' => $user->avatar_url,
+                    'body' => $message->body,
+                    'message_type' => $message->message_type,
+                    'metadata' => $message->metadata,
+                    'created_at_human' => $message->created_at ? $message->created_at->format('H:i') : '',
+                    'attachments' => $message->attachments->map(fn($a) => [
+                        'file_name' => $a->file_name,
+                        'url' => $a->url,
+                        'size' => $a->formatted_size,
+                    ]),
+                ],
             ]);
         }
 
