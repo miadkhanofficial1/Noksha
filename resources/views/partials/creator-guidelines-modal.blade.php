@@ -8,7 +8,8 @@
     $canAutoOpenGuidelines = auth()->check()
         && !$isUserAdmin
         && ((auth()->user()->is_contributor ?? false) || (auth()->user()->contributor_status ?? '') === 'approved')
-        && !(bool) (auth()->user()->has_seen_creator_guidelines ?? false);
+        && !(bool) (auth()->user()->has_seen_creator_guidelines ?? false)
+        && (auth()->user()->resources()->count() === 0);
 @endphp
 
 <!-- ======================================================== -->
@@ -181,33 +182,35 @@
             }
         } catch (alpineErr) {}
 
-        // 2. Wrap background POST request in a non-blocking try/catch block
+        // 2. Wrap background POST request in a non-blocking try/catch block and persist dismissal
         try {
-            if (modal) {
-                var shouldAutoOpen = modal.getAttribute('data-auto-open') === 'true';
-                if (shouldAutoOpen) {
-                    modal.setAttribute('data-auto-open', 'false');
-                    try {
-                        localStorage.setItem('noksha_guidelines_seen', 'true');
-                    } catch (storageErr) {}
-
-                    var seenRoute = modal.getAttribute('data-seen-route') || '/dashboard/guidelines/seen';
-                    var csrf = modal.getAttribute('data-csrf') || (document.querySelector('meta[name="csrf-token"]') ? document.querySelector('meta[name="csrf-token"]').getAttribute('content') : '');
-
-                    if (seenRoute) {
-                        fetch(seenRoute, {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                'X-CSRF-TOKEN': csrf,
-                                'Accept': 'application/json'
-                            },
-                            body: JSON.stringify({})
-                        }).catch(function(fetchErr) {
-                            console.warn('Guidelines seen request failed silently:', fetchErr);
-                        });
-                    }
+            var userId = '{{ auth()->id() }}';
+            try {
+                localStorage.setItem('noksha_guidelines_seen', 'true');
+                if (userId) {
+                    localStorage.setItem('noksha_guidelines_seen_' + userId, 'true');
                 }
+            } catch (storageErr) {}
+
+            if (modal) {
+                modal.setAttribute('data-auto-open', 'false');
+            }
+
+            var seenRoute = (modal && modal.getAttribute('data-seen-route')) || '/dashboard/guidelines/seen';
+            var csrf = (modal && modal.getAttribute('data-csrf')) || (document.querySelector('meta[name="csrf-token"]') ? document.querySelector('meta[name="csrf-token"]').getAttribute('content') : '');
+
+            if (seenRoute) {
+                fetch(seenRoute, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': csrf,
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({})
+                }).catch(function(fetchErr) {
+                    console.warn('Guidelines seen request failed silently:', fetchErr);
+                });
             }
         } catch (err) {
             console.warn('Guidelines dismissal background task warning:', err);
@@ -232,8 +235,9 @@
 
         var shouldAutoOpen = modal.getAttribute('data-auto-open') === 'true';
         if (shouldAutoOpen) {
+            var userId = '{{ auth()->id() }}';
             try {
-                if (localStorage.getItem('noksha_guidelines_seen') === 'true') {
+                if (localStorage.getItem('noksha_guidelines_seen') === 'true' || (userId && localStorage.getItem('noksha_guidelines_seen_' + userId) === 'true')) {
                     return; // Already dismissed in this browser session
                 }
             } catch (err) {}

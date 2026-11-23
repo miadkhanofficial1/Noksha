@@ -242,14 +242,18 @@
                                      onerror="this.src='{{ asset('images/logo.png') }}'">
                             </a>
 
-                            <!-- Top-Left Badges: Format & Free Status -->
+                            <!-- Top-Left Badges: Format & Pricing Tier -->
                             <div class="absolute top-3 left-3 flex items-center gap-1.5 z-10 pointer-events-none">
-                                @if($template->price == 0 || !$template->is_paid)
-                                    <span class="bg-[#10b981] text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full shadow-sm tracking-wide">
+                                @if($template->price > 0 && ($template->is_paid ?? true))
+                                    <span class="bg-gradient-to-r from-[#f47402] to-amber-500 text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-sm">
+                                        PREMIUM
+                                    </span>
+                                @else
+                                    <span class="bg-[#10b981] text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-sm">
                                         FREE
                                     </span>
                                 @endif
-                                <span class="bg-[#20165c]/85 backdrop-blur-md text-white text-[10px] font-semibold tracking-wider uppercase px-2 py-0.5 rounded-full shadow-sm">
+                                <span class="bg-[#20165c]/85 backdrop-blur-md text-white text-[10px] font-semibold tracking-wider uppercase px-2 py-1 rounded-full shadow-sm">
                                     {{ strtoupper($template->file_type ?: 'FIG') }}
                                 </span>
                             </div>

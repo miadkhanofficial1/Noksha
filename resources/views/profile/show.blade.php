@@ -606,6 +606,19 @@
                                                 {{ $asset->category->name ?? 'Design' }}
                                             </span>
                                         </div>
+
+                                        <!-- Corner Pricing Badge -->
+                                        <div class="position-absolute top-0 end-0 m-2.5">
+                                            @if($asset->price > 0 && ($asset->is_paid ?? true))
+                                                <span class="bg-gradient-to-r from-[#f47402] to-amber-500 text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-sm">
+                                                    PREMIUM
+                                                </span>
+                                            @else
+                                                <span class="bg-[#10b981] text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-sm">
+                                                    FREE
+                                                </span>
+                                            @endif
+                                        </div>
                                     </a>
 
                                     <div class="p-3.5 d-flex flex-column flex-grow-1 justify-content-between">

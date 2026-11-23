@@ -346,6 +346,17 @@
                                 <span class="position-absolute top-0 start-0 m-3 badge bg-white/80 text-slate-800 border border-slate-200/60 rounded-pill shadow-sm px-3 py-1.5 fw-bold small backdrop-blur">
                                     {{ $template->category?->name ?? 'Design' }}
                                 </span>
+                                <div class="position-absolute top-0 end-0 m-3">
+                                    @if($template->price > 0 && ($template->is_paid ?? true))
+                                        <span class="bg-gradient-to-r from-[#f47402] to-amber-500 text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-sm">
+                                            PREMIUM
+                                        </span>
+                                    @else
+                                        <span class="bg-[#10b981] text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-sm">
+                                            FREE
+                                        </span>
+                                    @endif
+                                </div>
                             </div>
                             <div class="card-body p-4 d-flex flex-column">
                                 <div class="d-flex align-items-center justify-content-between text-muted small mb-2.5">

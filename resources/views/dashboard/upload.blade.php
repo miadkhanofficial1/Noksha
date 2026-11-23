@@ -76,8 +76,8 @@
                 <input type="text" name="title" value="{{ old('title') }}" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-900 placeholder-slate-400 text-sm focus:border-[#20165c] focus:ring-1 focus:ring-[#20165c] focus:outline-none transition" placeholder="e.g. Modern FinTech Mobile App UI Kit" required>
             </div>
 
-            <!-- Category & Price -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Category, Access / Pricing Type, and Price -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
                         Category <span class="text-rose-500">*</span>
@@ -92,12 +92,25 @@
 
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
-                        Price (BDT) <span class="text-rose-500">*</span>
+                        Asset Access / Pricing Type <span class="text-rose-500">*</span>
+                    </label>
+                    <select id="upload_pricing_type" onchange="handleUploadPricingTypeChange(this.value)" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm focus:border-[#20165c] focus:ring-1 focus:ring-[#20165c] focus:outline-none transition">
+                        <option value="free" {{ (float)old('price', 0) <= 0 ? 'selected' : '' }}>Free Asset</option>
+                        <option value="premium" {{ (float)old('price', 0) > 0 ? 'selected' : '' }}>Premium Asset</option>
+                    </select>
+                </div>
+
+                <div id="upload_price_container" class="{{ (float)old('price', 0) > 0 ? '' : 'opacity-60 pointer-events-none' }}">
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
+                        Price (BDT) <span id="upload_price_required" class="text-rose-500 {{ (float)old('price', 0) > 0 ? '' : 'hidden' }}">*</span>
                     </label>
                     <div class="relative">
                         <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-[#f47402] font-bold text-sm">৳</span>
-                        <input type="number" step="0.01" min="0" name="price" class="w-full pl-8 pr-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-900 placeholder-slate-400 text-sm focus:border-[#20165c] focus:ring-1 focus:ring-[#20165c] focus:outline-none font-mono" placeholder="0.00 for Free" value="{{ old('price', '0.00') }}" required>
+                        <input type="number" step="0.01" min="0" name="price" id="upload_asset_price" class="w-full pl-8 pr-3.5 py-2.5 rounded-xl {{ (float)old('price', 0) > 0 ? 'bg-white' : 'bg-slate-50' }} border border-slate-300 text-slate-900 placeholder-slate-400 text-sm focus:border-[#20165c] focus:ring-1 focus:ring-[#20165c] focus:outline-none font-mono" placeholder="0.00 (Free)" value="{{ old('price', '0.00') }}" {{ (float)old('price', 0) > 0 ? 'required' : 'readonly' }}>
                     </div>
+                    <span id="upload_price_hint" class="text-[11px] {{ (float)old('price', 0) > 0 ? 'text-amber-600' : 'text-emerald-600' }} mt-1 block">
+                        {{ (float)old('price', 0) > 0 ? 'Set your marketplace price in BDT (min ৳1.00)' : 'Free asset available to all community members' }}
+                    </span>
                 </div>
             </div>
 
@@ -279,6 +292,46 @@ function handleInstructionPdfSelect(input) {
         }
         if (sizeDisplay) {
             sizeDisplay.textContent = sizeMB + ' MB (PDF Guide attached)';
+        }
+    }
+}
+
+function handleUploadPricingTypeChange(type) {
+    var priceInput = document.getElementById('upload_asset_price');
+    var priceContainer = document.getElementById('upload_price_container');
+    var reqStar = document.getElementById('upload_price_required');
+    var hint = document.getElementById('upload_price_hint');
+    if (!priceInput) return;
+
+    if (type === 'premium') {
+        if (priceContainer) priceContainer.classList.remove('opacity-60', 'pointer-events-none');
+        priceInput.removeAttribute('readonly');
+        priceInput.classList.remove('bg-slate-50');
+        priceInput.classList.add('bg-white');
+        priceInput.placeholder = 'e.g. 500.00';
+        if (parseFloat(priceInput.value) <= 0 || priceInput.value === '0.00' || priceInput.value === '0') {
+            priceInput.value = '';
+        }
+        priceInput.min = '1';
+        priceInput.required = true;
+        if (reqStar) reqStar.classList.remove('hidden');
+        if (hint) {
+            hint.className = 'text-[11px] text-amber-600 mt-1 block';
+            hint.textContent = 'Set your marketplace price in BDT (min ৳1.00)';
+        }
+        priceInput.focus();
+    } else {
+        if (priceContainer) priceContainer.classList.add('opacity-60', 'pointer-events-none');
+        priceInput.setAttribute('readonly', 'readonly');
+        priceInput.classList.add('bg-slate-50');
+        priceInput.classList.remove('bg-white');
+        priceInput.value = '0.00';
+        priceInput.min = '0';
+        priceInput.required = false;
+        if (reqStar) reqStar.classList.add('hidden');
+        if (hint) {
+            hint.className = 'text-[11px] text-emerald-600 mt-1 block';
+            hint.textContent = 'Free asset available to all community members';
         }
     }
 }

@@ -22,6 +22,16 @@ class ContactMessage extends Model
         'subject',
         'message',
         'status',
+        'read_at',
+    ];
+
+    /**
+     * The attributes that should be cast.
+     *
+     * @var array<string, string>
+     */
+    protected $casts = [
+        'read_at' => 'datetime',
     ];
 
     /**

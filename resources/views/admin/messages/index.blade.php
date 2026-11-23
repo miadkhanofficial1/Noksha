@@ -9,10 +9,99 @@
     activeModal: false,
     selectedMsg: null,
     replyText: '',
+    csrf: '{{ csrf_token() }}',
+    currentStatusFilter: '{{ $status }}',
     viewMessage(msg) {
         this.selectedMsg = msg;
         this.replyText = '';
         this.activeModal = true;
+
+        if (msg.status === 'unread') {
+            this.markAsRead(msg);
+        }
+    },
+    markAsRead(msg) {
+        fetch('/admin/messages/' + msg.id + '/status', {
+            method: 'PATCH',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': this.csrf,
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify({ status: 'read' })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                msg.status = 'read';
+                if (this.selectedMsg && this.selectedMsg.id === msg.id) {
+                    this.selectedMsg.status = 'read';
+                }
+
+                // Update UI counters
+                const unreadEl = document.getElementById('adminUnreadMessagesCounter');
+                if (unreadEl) {
+                    unreadEl.textContent = data.unreadCount;
+                    if (data.unreadCount === 0) {
+                        unreadEl.className = 'text-2xl font-black text-[#121826]';
+                        const sub = document.getElementById('adminUnreadMessagesSubtext');
+                        if (sub) sub.innerHTML = '<span class=\"text-emerald-600 font-semibold\">Inbox all caught up</span>';
+                    }
+                }
+
+                const readEl = document.getElementById('adminReadMessagesCounter');
+                if (readEl) {
+                    readEl.textContent = data.readCount;
+                }
+
+                const sidebarBadge = document.getElementById('adminSidebarUnreadMessagesBadge');
+                if (sidebarBadge) {
+                    sidebarBadge.textContent = data.unreadCount;
+                    if (data.unreadCount <= 0) {
+                        sidebarBadge.classList.add('hidden');
+                    }
+                }
+
+                const unreadTabBadge = document.getElementById('adminUnreadTabBadge');
+                if (unreadTabBadge) {
+                    unreadTabBadge.textContent = data.unreadCount;
+                    if (data.unreadCount <= 0) {
+                        unreadTabBadge.classList.add('hidden');
+                    }
+                }
+
+                const readTabBadge = document.getElementById('adminReadTabBadge');
+                if (readTabBadge) {
+                    readTabBadge.textContent = 'Read (' + data.readCount + ')';
+                }
+
+                // Update status badge on message row
+                const rowBadge = document.getElementById('status-badge-' + msg.id);
+                if (rowBadge) {
+                    rowBadge.className = 'px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200 flex items-center gap-1 w-max';
+                    rowBadge.innerHTML = '<i class=\"bi bi-eye\"></i><span>Read</span>';
+                }
+
+                // Update row excerpt weight
+                const excerpt = document.getElementById('msg-excerpt-' + msg.id);
+                if (excerpt) {
+                    excerpt.className = 'truncate text-slate-700';
+                }
+
+                // If currently on unread filter tab, mark row so it smoothly transitions
+                const row = document.getElementById('msg-row-' + msg.id);
+                if (row && this.currentStatusFilter === 'unread') {
+                    row.classList.remove('bg-amber-50/20');
+                    row.classList.add('bg-purple-50/30', 'transition-all', 'duration-500');
+                    setTimeout(() => {
+                        if (this.currentStatusFilter === 'unread') {
+                            row.style.opacity = '0.4';
+                        }
+                    }, 300);
+                }
+            }
+        })
+        .catch(err => console.error('Auto mark-read failed:', err));
     }
 }" class="space-y-6">
 
@@ -44,10 +133,10 @@
                 </div>
             </div>
             <div class="mt-3">
-                <div class="text-2xl font-black {{ $unreadCount > 0 ? 'text-[#f47402]' : 'text-[#121826]' }}">
+                <div id="adminUnreadMessagesCounter" class="text-2xl font-black {{ $unreadCount > 0 ? 'text-[#f47402]' : 'text-[#121826]' }}">
                     {{ number_format($unreadCount) }}
                 </div>
-                <div class="text-[11px] mt-1">
+                <div id="adminUnreadMessagesSubtext" class="text-[11px] mt-1">
                     @if($unreadCount > 0)
                         <span class="text-amber-700 font-bold flex items-center gap-1">
                             <i class="bi bi-lightning-charge-fill"></i> Awaiting review
@@ -82,7 +171,7 @@
                 </div>
             </div>
             <div class="mt-3">
-                <div class="text-2xl font-black text-[#20165c]">{{ number_format($readCount) }}</div>
+                <div id="adminReadMessagesCounter" class="text-2xl font-black text-[#20165c]">{{ number_format($readCount) }}</div>
                 <div class="text-[11px] text-slate-500 mt-1">Reviewed by staff</div>
             </div>
         </div>
@@ -103,11 +192,10 @@
                 <a href="{{ route('admin.messages.index', array_merge(request()->query(), ['status' => 'unread'])) }}"
                    class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 {{ $status === 'unread' ? 'bg-[#f47402] text-white shadow-sm' : 'text-amber-700 hover:text-amber-900' }}">
                     <span>Unread</span>
-                    @if($unreadCount > 0)
-                        <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ $status === 'unread' ? 'bg-white/20 text-white' : 'bg-orange-100 text-[#f47402]' }}">{{ $unreadCount }}</span>
-                    @endif
+                    <span id="adminUnreadTabBadge" class="px-1.5 py-0.2 rounded-full text-[10px] {{ $status === 'unread' ? 'bg-white/20 text-white' : 'bg-orange-100 text-[#f47402]' }} {{ $unreadCount > 0 ? '' : 'hidden' }}">{{ $unreadCount }}</span>
                 </a>
                 <a href="{{ route('admin.messages.index', array_merge(request()->query(), ['status' => 'read'])) }}"
+                   id="adminReadTabBadge"
                    class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all {{ $status === 'read' ? 'bg-[#20165c] text-white shadow-sm' : 'text-slate-600 hover:text-slate-900' }}">
                     Read ({{ $readCount }})
                 </a>
@@ -170,7 +258,7 @@
                 </thead>
                 <tbody class="divide-y divide-slate-100 font-sans">
                     @forelse($messages as $msg)
-                        <tr class="hover:bg-slate-50/70 transition-colors {{ $msg->status === 'unread' ? 'bg-amber-50/20' : '' }}">
+                        <tr id="msg-row-{{ $msg->id }}" class="hover:bg-slate-50/70 transition-colors {{ $msg->status === 'unread' ? 'bg-amber-50/20' : '' }}">
                             
                             <!-- Sender Column -->
                             <td class="px-5 py-3.5">
@@ -212,7 +300,7 @@
                                     'username' => $msg->user?->username ?? $msg->user?->name,
                                     'profile_url' => $msg->user ? route('user.profile', $msg->user->username ?? $msg->user->id) : null,
                                 ]) }})">
-                                <div class="truncate text-slate-700 {{ $msg->status === 'unread' ? 'font-semibold text-[#121826]' : '' }}">
+                                <div id="msg-excerpt-{{ $msg->id }}" class="truncate text-slate-700 {{ $msg->status === 'unread' ? 'font-semibold text-[#121826]' : '' }}">
                                     {{ Str::limit($msg->message, 80) }}
                                 </div>
                                 <span class="text-[10px] text-[#20165c] hover:underline font-semibold">Click to read full message &rarr;</span>
@@ -226,6 +314,7 @@
 
                             <!-- Status Badge -->
                             <td class="px-5 py-3.5 whitespace-nowrap">
+                                <div id="status-badge-{{ $msg->id }}">
                                 @if($msg->status === 'unread')
                                     <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 flex items-center gap-1.5 w-max">
                                         <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping"></span>
@@ -246,6 +335,7 @@
                                         {{ ucfirst($msg->status) }}
                                     </span>
                                 @endif
+                                </div>
                             </td>
 
                             <!-- Quick Actions -->

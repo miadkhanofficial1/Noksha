@@ -326,10 +326,20 @@
                             </div>
                         </div>
 
-                        <!-- Top Floating Badges (Clean Editor's Choice only; ZIP Format Badge completely removed) -->
+                        <!-- Top Floating Badges (Clean Editor's Choice & Pricing Tier) -->
                         <span class="position-absolute top-0 start-0 m-3 badge bg-white/95 backdrop-blur-md text-[#121826] border border-slate-200 rounded-pill shadow-xs px-3.5 py-1.5 fw-bold small">
                             <i class="bi bi-award-fill text-[#20165c] me-1"></i> Editor's Choice
                         </span>
+
+                        @if(isset($resource) && $resource->price > 0 && ($resource->is_paid ?? true))
+                            <span class="position-absolute top-0 end-0 m-3 bg-gradient-to-r from-[#f47402] to-amber-500 text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-sm z-10">
+                                PREMIUM
+                            </span>
+                        @else
+                            <span class="position-absolute top-0 end-0 m-3 bg-[#10b981] text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-sm z-10">
+                                FREE
+                            </span>
+                        @endif
                     </div>
                 </div>
 
@@ -369,27 +379,61 @@
                 <!-- Overview & Visual Case Study Breakdown -->
                 <div class="mb-5">
                     <h3 class="fw-extrabold text-dark mb-3">Design Story & Case Study</h3>
-                    <p class="text-secondary lh-lg mb-4">
-                        {{ $cleanDesc ?? ($resource->description ?? '') }}
-                    </p>
+                    <div class="text-slate-800 text-sm leading-relaxed mb-4 whitespace-pre-line font-normal">
+                        {!! nl2br(e($resource->description ?: 'High-caliber digital design asset crafted with precision for professional UI/UX, brand identity, and modern digital workflows.')) !!}
+                    </div>
 
-                    <!-- Tools Used Badges -->
-                    <div class="mb-4 p-4 rounded-4 bg-white border border-slate-200 shadow-sm">
-                        <h6 class="fw-bold text-dark mb-3 d-flex align-items-center gap-2">
+                    @php
+                        $srcFile = $resource->source_file_path ?? $resource->file_path ?? '';
+                        $ext = strtolower(pathinfo($srcFile, PATHINFO_EXTENSION) ?: ($resource->file_type ?? ''));
+                        if (in_array($ext, ['ai', 'eps'])) {
+                            $toolTitle = 'Adobe Illustrator (.AI / .EPS)';
+                            $toolIcon = 'bi bi-vector-pen text-amber-600';
+                            $toolBadge = 'bg-amber-50 text-amber-800 border-amber-200';
+                        } elseif ($ext === 'fig') {
+                            $toolTitle = 'Figma (.FIG)';
+                            $toolIcon = 'bi bi-bezier2 text-[#20165c]';
+                            $toolBadge = 'bg-purple-50 text-[#20165c] border-purple-200';
+                        } elseif ($ext === 'psd') {
+                            $toolTitle = 'Adobe Photoshop (.PSD)';
+                            $toolIcon = 'bi bi-file-earmark-image text-blue-600';
+                            $toolBadge = 'bg-blue-50 text-blue-800 border-blue-200';
+                        } elseif ($ext === 'xd') {
+                            $toolTitle = 'Adobe XD (.XD)';
+                            $toolIcon = 'bi bi-layout-wtf text-pink-600';
+                            $toolBadge = 'bg-pink-50 text-pink-800 border-pink-200';
+                        } elseif ($ext === 'sketch') {
+                            $toolTitle = 'Sketch (.SKETCH)';
+                            $toolIcon = 'bi bi-diamond text-amber-600';
+                            $toolBadge = 'bg-amber-50 text-amber-800 border-amber-200';
+                        } elseif ($ext === 'blend') {
+                            $toolTitle = 'Blender 3D (.BLEND)';
+                            $toolIcon = 'bi bi-box text-orange-600';
+                            $toolBadge = 'bg-orange-50 text-orange-800 border-orange-200';
+                        } elseif ($ext === 'svg') {
+                            $toolTitle = 'Scalable Vector Graphics (.SVG)';
+                            $toolIcon = 'bi bi-code-square text-emerald-600';
+                            $toolBadge = 'bg-emerald-50 text-emerald-800 border-emerald-200';
+                        } elseif (in_array($ext, ['zip', 'rar'])) {
+                            $toolTitle = 'Packaged Source Archive (.ZIP)';
+                            $toolIcon = 'bi bi-file-zip text-indigo-600';
+                            $toolBadge = 'bg-indigo-50 text-indigo-800 border-indigo-200';
+                        } else {
+                            $toolTitle = strtoupper($ext ?: 'DIGITAL ASSET') . ' Source File';
+                            $toolIcon = 'bi bi-tools text-[#20165c]';
+                            $toolBadge = 'bg-purple-50 text-[#20165c] border-purple-200';
+                        }
+                    @endphp
+
+                    <!-- Tools Used Badges (Auto-Detected from source file extension) -->
+                    <div class="mb-4 p-4 rounded-2xl bg-white border border-slate-200 shadow-xs">
+                        <h6 class="font-bold text-slate-900 mb-3 flex items-center gap-2 text-xs uppercase tracking-wider">
                             <i class="bi bi-tools text-[#20165c]"></i> Creative Tools Used
                         </h6>
-                        <div class="d-flex flex-wrap gap-2.5">
-                            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-purple-50 text-[#20165c] border border-purple-200">
-                                <i class="bi bi-bezier2 text-[#20165c]"></i> Figma Component Library
-                            </span>
-                            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
-                                <i class="bi bi-vector-pen text-amber-600"></i> Adobe Illustrator (.AI / .EPS)
-                            </span>
-                            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-50 text-blue-800 border border-blue-200">
-                                <i class="bi bi-file-earmark-image text-blue-600"></i> Adobe Photoshop (.PSD)
-                            </span>
-                            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
-                                <i class="bi bi-box text-emerald-600"></i> Blender 3D Assets
+                        <div class="flex flex-wrap gap-2.5">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold {{ $toolBadge }} border shadow-2xs">
+                                <i class="{{ $toolIcon }}"></i>
+                                <span>{{ $toolTitle }}</span>
                             </span>
                         </div>
                     </div>
@@ -438,88 +482,61 @@
                         </div>
                     </div>
 
-                    <!-- Typography Breakdown -->
-                    <div class="mb-4 p-4 rounded-4 bg-white border border-slate-200 shadow-sm">
-                        <h6 class="fw-bold text-dark mb-3 d-flex align-items-center gap-2">
-                            <i class="bi bi-fonts text-[#20165c]"></i> Typography Hierarchy
-                        </h6>
-                        <div class="row g-3 text-xs">
-                            <div class="col-12 col-sm-6">
-                                <div class="p-3 bg-slate-50 rounded-2xl border border-slate-100">
-                                    <span class="text-slate-500 extra-small font-bold uppercase tracking-wider block mb-1">Display & Headings</span>
-                                    <div class="text-lg font-black text-[#121826]">Plus Jakarta Sans</div>
-                                    <div class="text-slate-500 text-[11px] mt-0.5">Bold / SemiBold • 24px - 48px</div>
-                                </div>
-                            </div>
-                            <div class="col-12 col-sm-6">
-                                <div class="p-3 bg-slate-50 rounded-2xl border border-slate-100">
-                                    <span class="text-slate-500 extra-small font-bold uppercase tracking-wider block mb-1">Body & Interface</span>
-                                    <div class="text-lg font-medium text-[#121826]">Inter / System UI</div>
-                                    <div class="text-slate-500 text-[11px] mt-0.5">Regular / Medium • 12px - 16px</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Software Requirements Section -->
-                    <div class="p-4 bg-light rounded-4 border mb-5">
-                        <h5 class="fw-bold text-dark mb-3"><i class="bi bi-cpu text-primary me-2"></i>Requirements & Compatibility</h5>
-                        <div class="small text-secondary lh-lg">
-                            {{ isset($resource) && $resource->requirements ? $resource->requirements : 'Compatible with Figma, Adobe Illustrator, Photoshop, and standard vector software.' }}
-                        </div>
-                    </div>
-
-                    <!-- CUSTOMER RATINGS & REVIEWS SECTION -->
+                    <!-- CUSTOMER RATINGS & REVIEWS SECTION (COMPACT & RESPONSIVE) -->
                     <div class="mb-5">
-                        <h3 class="fw-extrabold text-dark mb-4"><i class="bi bi-star-fill text-warning me-2"></i>Customer Reviews & Ratings</h3>
+                        <h4 class="text-base font-bold text-[#121826] mb-3 flex items-center gap-2">
+                            <i class="bi bi-star-fill text-amber-400"></i>
+                            <span>Customer Reviews & Ratings</span>
+                        </h4>
                         
                         <!-- RATING SUMMARY BOX -->
-                        <div class="p-4 rounded-4 bg-white border mb-4 shadow-sm">
-                            <div class="row align-items-center g-4">
-                                <div class="col-12 col-md-4 text-center border-md-end">
-                                    @if(($totalReviews ?? 0) === 0)
-                                        <div class="display-3 fw-extrabold text-muted mb-0">0.0</div>
-                                        <div class="text-muted fs-5 my-1" style="opacity: 0.35;">
-                                            <i class="bi bi-star"></i>
-                                            <i class="bi bi-star"></i>
-                                            <i class="bi bi-star"></i>
-                                            <i class="bi bi-star"></i>
-                                            <i class="bi bi-star"></i>
-                                        </div>
-                                        <div class="extra-small text-muted font-monospace fw-bold">No ratings yet</div>
-                                    @else
-                                        <div class="display-3 fw-extrabold text-dark mb-0">{{ number_format($avgRating, 1) }}</div>
-                                        <div class="text-warning fs-5 my-1">
-                                            @for($i = 1; $i <= 5; $i++)
-                                                @if($avgRating >= $i)
-                                                    <i class="bi bi-star-fill"></i>
-                                                @elseif($avgRating >= ($i - 0.5))
-                                                    <i class="bi bi-star-half"></i>
-                                                @else
-                                                    <i class="bi bi-star text-muted" style="opacity: 0.35;"></i>
-                                                @endif
-                                            @endfor
-                                        </div>
-                                        <div class="extra-small text-muted font-monospace fw-bold">Based on {{ $totalReviews }} Customer Reviews</div>
-                                    @endif
-                                </div>
-
-                                <div class="col-12 col-md-8">
-                                    <div class="d-flex flex-column gap-2">
-                                        @foreach([5, 4, 3, 2, 1] as $stars)
-                                            @php
-                                                $pct = ($totalReviews ?? 0) > 0 ? ($ratingPercentages[$stars] ?? ($starPercentages[$stars] ?? (isset($ratingBreakdown[$stars]) ? round(($ratingBreakdown[$stars] / $totalReviews) * 100) : 0))) : 0;
-                                            @endphp
-                                            <div class="d-flex align-items-center gap-2 extra-small">
-                                                <span class="fw-bold text-muted" style="width: 40px;">{{ $stars }} ★</span>
-                                                <div class="progress flex-grow-1" style="height: 8px;">
-                                                    <div class="progress-bar bg-warning" role="progressbar" style="width: {{ $pct }}%;" aria-valuenow="{{ $pct }}" aria-valuemin="0" aria-valuemax="100"></div>
-                                                </div>
-                                                <span class="text-muted font-monospace" style="width: 45px; text-align: right;">{{ $pct }}%</span>
-                                            </div>
-                                        @endforeach
+                        <div class="p-5 rounded-xl border border-slate-200 bg-white flex flex-col sm:flex-row items-center gap-6 shadow-xs mb-4">
+                            <!-- Left: Compact Score Block -->
+                            <div class="text-center sm:text-left sm:border-r sm:border-slate-100 sm:pr-6 shrink-0 min-w-[130px]">
+                                @if(($totalReviews ?? 0) === 0)
+                                    <div class="text-3xl font-black text-slate-400 leading-none mb-1">0.0</div>
+                                    <div class="text-slate-300 text-sm mb-1 flex items-center justify-center sm:justify-start gap-0.5">
+                                        <i class="bi bi-star"></i>
+                                        <i class="bi bi-star"></i>
+                                        <i class="bi bi-star"></i>
+                                        <i class="bi bi-star"></i>
+                                        <i class="bi bi-star"></i>
                                     </div>
-                                </div>
+                                    <div class="text-[11px] text-slate-400 font-medium">No ratings yet</div>
+                                @else
+                                    <div class="text-3xl font-black text-slate-900 leading-none mb-1">{{ number_format($avgRating, 1) }}</div>
+                                    <div class="text-amber-400 text-sm mb-1 flex items-center justify-center sm:justify-start gap-0.5">
+                                        @for($i = 1; $i <= 5; $i++)
+                                            @if($avgRating >= $i)
+                                                <i class="bi bi-star-fill"></i>
+                                            @elseif($avgRating >= ($i - 0.5))
+                                                <i class="bi bi-star-half"></i>
+                                            @else
+                                                <i class="bi bi-star text-slate-200"></i>
+                                            @endif
+                                        @endfor
+                                    </div>
+                                    <div class="text-[11px] text-slate-500 font-medium">{{ $totalReviews }} {{ Str::plural('review', $totalReviews) }}</div>
+                                @endif
+                            </div>
+
+                            <!-- Right: Slim Star Distribution Bars -->
+                            <div class="w-full flex-1 space-y-1.5">
+                                @foreach([5, 4, 3, 2, 1] as $stars)
+                                    @php
+                                        $pct = ($totalReviews ?? 0) > 0 ? ($ratingPercentages[$stars] ?? ($starPercentages[$stars] ?? (isset($ratingBreakdown[$stars]) ? round(($ratingBreakdown[$stars] / $totalReviews) * 100) : 0))) : 0;
+                                    @endphp
+                                    <div class="flex items-center gap-2.5 text-xs text-slate-600">
+                                        <span class="w-7 font-bold text-slate-700 text-[11px] flex items-center gap-0.5">
+                                            <span>{{ $stars }}</span>
+                                            <i class="bi bi-star-fill text-amber-400 text-[9px]"></i>
+                                        </span>
+                                        <div class="flex-1 h-1.5 rounded-full overflow-hidden bg-slate-100">
+                                            <div class="h-full bg-amber-400 rounded-full transition-all duration-300" style="width: {{ $pct }}%;"></div>
+                                        </div>
+                                        <span class="w-8 text-right font-mono text-[10px] text-slate-400 font-semibold">{{ $pct }}%</span>
+                                    </div>
+                                @endforeach
                             </div>
                         </div>
 
@@ -675,11 +692,11 @@
                         <div class="mb-4">
                             <div class="text-slate-500 extra-small fw-bold text-uppercase tracking-wider">Marketplace Price</div>
                             <div class="d-flex align-items-baseline gap-2">
-                                @if(isset($resource) && $resource->is_paid && $resource->price > 0)
+                                @if(isset($resource) && ($resource->is_paid ?? true) && $resource->price > 0)
                                     <span class="display-6 fw-extrabold text-[#f47402]">৳{{ number_format($resource->price, 2) }}</span>
                                     <span class="text-slate-500 small fw-bold">BDT</span>
                                 @else
-                                    <span class="display-6 fw-extrabold text-emerald-600">Free</span>
+                                    <span class="display-6 fw-extrabold text-[#10b981]">FREE</span>
                                 @endif
                             </div>
                         </div>
@@ -692,16 +709,16 @@
                                         <i class="bi bi-patch-check-fill me-1"></i> License Owned & Unlocked
                                     </span>
                                 </div>
-                                <a href="{{ route('resource.download', $resource->id ?? 1) }}" class="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-[#20165c] hover:bg-[#170f45] text-white font-medium text-decoration-none shadow-sm transition-all duration-200">
+                                <a href="{{ route('resource.download', $resource->id ?? 1) }}" class="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-[#20165c] hover:bg-[#2d1f7a] text-white font-bold text-decoration-none shadow-sm transition-all duration-200">
                                     <i class="bi bi-cloud-arrow-down-fill fs-5"></i>
-                                    <span>Download Asset</span>
+                                    <span>Download {{ (($resource->is_paid ?? true) && $resource->price > 0) ? 'Premium' : 'Free' }} Asset</span>
                                 </a>
                             @else
-                                @if(isset($resource) && $resource->is_paid && $resource->price > 0)
+                                @if(isset($resource) && ($resource->is_paid ?? true) && $resource->price > 0)
                                     <!-- Buy Template Direct with Wallet -->
-                                    <button type="button" onclick="handleBuyTemplate()" class="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-[#20165c] hover:bg-[#170f45] text-white font-medium shadow-sm transition-all duration-200 border-0 cursor-pointer">
+                                    <button type="button" onclick="handleBuyTemplate()" class="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-[#f47402] hover:bg-[#d96602] text-white font-bold shadow-sm transition-all duration-200 border-0 cursor-pointer">
                                         <i class="bi bi-wallet2"></i>
-                                        <span>Download Asset — ৳{{ number_format($resource->price, 2) }}</span>
+                                        <span>Buy & Unlock Asset (৳{{ number_format($resource->price) }})</span>
                                     </button>
 
                                     <!-- Add to Cart Alternative -->
@@ -716,9 +733,9 @@
                                     <!-- Free Download Direct -->
                                     <form action="{{ route('resource.buy-wallet', $resource->id ?? 1) }}" method="POST">
                                         @csrf
-                                        <button type="submit" class="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-[#20165c] hover:bg-[#170f45] text-white font-medium shadow-sm transition-all duration-200 border-0 cursor-pointer">
+                                        <button type="submit" class="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-[#10b981] hover:bg-emerald-600 text-white font-bold shadow-sm transition-all duration-200 border-0 cursor-pointer">
                                             <i class="bi bi-cloud-arrow-down-fill fs-5"></i>
-                                            <span>Download Asset (Free)</span>
+                                            <span>Download Free Asset</span>
                                         </button>
                                     </form>
                                 @endif

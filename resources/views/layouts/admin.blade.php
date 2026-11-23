@@ -197,11 +197,9 @@
                         <i class="bi bi-chat-left-dots-fill text-purple-600 text-base"></i>
                         <span>Support Messages</span>
                     </div>
-                    @if($unreadMessagesCount > 0)
-                        <span class="bg-purple-50 text-[#20165c] border border-purple-200 text-xs font-bold px-2 py-0.5 rounded-full animate-pulse">
-                            {{ $unreadMessagesCount }}
-                        </span>
-                    @endif
+                    <span id="adminSidebarUnreadMessagesBadge" class="bg-purple-50 text-[#20165c] border border-purple-200 text-xs font-bold px-2 py-0.5 rounded-full {{ $unreadMessagesCount > 0 ? 'animate-pulse' : 'hidden' }}">
+                        {{ $unreadMessagesCount }}
+                    </span>
                 </a>
 
                 <div class="px-3 pt-4 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">

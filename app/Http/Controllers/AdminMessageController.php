@@ -114,12 +114,21 @@ class AdminMessageController extends Controller
         ]);
 
         $message = ContactMessage::findOrFail($messageId);
-        $message->update(['status' => $validated['status']]);
+        $updateData = ['status' => $validated['status']];
+        if ($validated['status'] === 'read' && !$message->read_at) {
+            $updateData['read_at'] = now();
+        }
+        $message->update($updateData);
 
         if ($req->wantsJson()) {
+            $unreadCount = ContactMessage::where('status', 'unread')->count();
+            $readCount = ContactMessage::where('status', 'read')->count();
+
             return response()->json([
                 'success' => true,
                 'status' => $message->status,
+                'unreadCount' => $unreadCount,
+                'readCount' => $readCount,
                 'message' => 'Message status updated to ' . ucfirst($message->status) . '.',
             ]);
         }

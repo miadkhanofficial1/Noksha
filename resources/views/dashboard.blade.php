@@ -1450,6 +1450,24 @@ function switchDashboardTab(paneId, btnEl) {
         if (cleanHash === 'upload') cleanHash = 'upload-asset';
         history.pushState(null, null, '#' + cleanHash);
     }
+
+    if (paneId === 'pane-upload') {
+        checkUploadGuidelinesFirstTime();
+    }
+}
+
+function checkUploadGuidelinesFirstTime() {
+    var userId = '{{ auth()->id() }}';
+    var hasSeen = {{ (auth()->check() && (auth()->user()->has_seen_creator_guidelines || (auth()->user()->resources()->count() > 0))) ? 'true' : 'false' }};
+    try {
+        if (localStorage.getItem('noksha_guidelines_seen') === 'true' || (userId && localStorage.getItem('noksha_guidelines_seen_' + userId) === 'true')) {
+            hasSeen = true;
+        }
+    } catch (e) {}
+
+    if (!hasSeen && typeof openUploadGuidelinesModal === 'function') {
+        openUploadGuidelinesModal();
+    }
 }
 
 function handleDashImageSelect(input) {
@@ -1480,8 +1498,16 @@ function openEditAssetModal(asset) {
     if (form) form.action = asset.update_url;
     var titleEl = document.getElementById('edit_asset_title');
     if (titleEl) titleEl.value = asset.title || '';
+    
+    var isPaid = (asset.price !== undefined && asset.price !== null && parseFloat(asset.price) > 0);
+    var pricingTypeEl = document.getElementById('edit_asset_pricing_type');
+    if (pricingTypeEl) {
+        pricingTypeEl.value = isPaid ? 'premium' : 'free';
+        handleEditPricingTypeChange(pricingTypeEl.value);
+    }
     var priceEl = document.getElementById('edit_asset_price');
-    if (priceEl) priceEl.value = (asset.price !== undefined && asset.price !== null) ? asset.price : 0;
+    if (priceEl) priceEl.value = isPaid ? asset.price : '0.00';
+
     var catEl = document.getElementById('edit_asset_category_id');
     if (catEl && asset.category_id) catEl.value = asset.category_id;
     var tagsEl = document.getElementById('edit_asset_tags');
@@ -1497,6 +1523,45 @@ function openEditAssetModal(asset) {
         modal.style.removeProperty('display');
         modal.style.display = 'flex';
         document.body.style.overflow = 'hidden';
+    }
+}
+
+function handleEditPricingTypeChange(type) {
+    var priceInput = document.getElementById('edit_asset_price');
+    var priceContainer = document.getElementById('edit_price_container');
+    var reqStar = document.getElementById('edit_price_required');
+    var hint = document.getElementById('edit_price_hint');
+    if (!priceInput) return;
+
+    if (type === 'premium') {
+        if (priceContainer) priceContainer.classList.remove('opacity-60', 'pointer-events-none');
+        priceInput.removeAttribute('readonly');
+        priceInput.classList.remove('bg-slate-50');
+        priceInput.classList.add('bg-white');
+        priceInput.placeholder = 'e.g. 500.00';
+        if (parseFloat(priceInput.value) <= 0 || priceInput.value === '0.00' || priceInput.value === '0') {
+            priceInput.value = '';
+        }
+        priceInput.min = '1';
+        priceInput.required = true;
+        if (reqStar) reqStar.classList.remove('hidden');
+        if (hint) {
+            hint.className = 'text-[11px] text-amber-600 mt-0.5 block';
+            hint.textContent = 'Set your marketplace price (min ৳1.00)';
+        }
+    } else {
+        if (priceContainer) priceContainer.classList.add('opacity-60', 'pointer-events-none');
+        priceInput.setAttribute('readonly', 'readonly');
+        priceInput.classList.add('bg-slate-50');
+        priceInput.classList.remove('bg-white');
+        priceInput.value = '0.00';
+        priceInput.min = '0';
+        priceInput.required = false;
+        if (reqStar) reqStar.classList.add('hidden');
+        if (hint) {
+            hint.className = 'text-[11px] text-emerald-600 mt-0.5 block';
+            hint.textContent = 'Offered for free';
+        }
     }
 }
 
@@ -1569,15 +1634,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 <input type="text" name="title" id="edit_asset_title" required class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm focus:border-[#20165c] focus:ring-1 focus:ring-[#20165c] focus:outline-none">
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
-                        Price (BDT) <span class="text-rose-500">*</span>
-                    </label>
-                    <input type="number" step="0.01" min="0" name="price" id="edit_asset_price" required class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm font-mono focus:border-[#20165c] focus:ring-1 focus:ring-[#20165c] focus:outline-none" placeholder="0 for Free">
-                    <span class="text-[11px] text-slate-400 mt-0.5 block">Enter 0 to offer this asset for Free</span>
-                </div>
-
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
                         Category <span class="text-rose-500">*</span>
@@ -1587,6 +1644,24 @@ document.addEventListener('DOMContentLoaded', function() {
                             <option value="{{ $cat->id }}">{{ $cat->name }}</option>
                         @endforeach
                     </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+                        Pricing Type <span class="text-rose-500">*</span>
+                    </label>
+                    <select id="edit_asset_pricing_type" onchange="handleEditPricingTypeChange(this.value)" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm focus:border-[#20165c] focus:ring-1 focus:ring-[#20165c] focus:outline-none">
+                        <option value="free">Free Asset</option>
+                        <option value="premium">Premium Asset</option>
+                    </select>
+                </div>
+
+                <div id="edit_price_container" class="opacity-60 pointer-events-none">
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+                        Price (BDT) <span id="edit_price_required" class="text-rose-500 hidden">*</span>
+                    </label>
+                    <input type="number" step="0.01" min="0" name="price" id="edit_asset_price" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-sm font-mono focus:border-[#20165c] focus:ring-1 focus:ring-[#20165c] focus:outline-none" placeholder="0.00 (Free)" readonly>
+                    <span id="edit_price_hint" class="text-[11px] text-emerald-600 mt-0.5 block">Offered for free</span>
                 </div>
             </div>
 

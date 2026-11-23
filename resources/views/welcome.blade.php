@@ -953,6 +953,17 @@
                                     {{ $catName }}
                                 </span>
 
+                                <!-- Floating Pricing Badge -->
+                                @if($resource->price > 0 && ($resource->is_paid ?? true))
+                                    <span class="position-absolute top-0 end-0 m-3 bg-gradient-to-r from-[#f47402] to-amber-500 text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-sm z-10 pointer-events-none">
+                                        PREMIUM
+                                    </span>
+                                @else
+                                    <span class="position-absolute top-0 end-0 m-3 bg-[#10b981] text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-sm z-10 pointer-events-none">
+                                        FREE
+                                    </span>
+                                @endif
+
                                 <!-- Behance Hover Overlay -->
                                 <div class="position-absolute inset-0 d-flex flex-column justify-content-between p-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" style="background: linear-gradient(to bottom, rgba(0,0,0,0.65) 0%, rgba(0,0,0,0.2) 50%, rgba(0,0,0,0.85) 100%);">
                                     <!-- Top Row: Category & Quick Save Actions -->
@@ -1162,6 +1173,17 @@
                                     <span class="badge bg-danger rounded-pill px-2.5 py-1 shadow-sm">
                                         <i class="bi bi-fire me-1"></i> #{{ $loop->iteration }} Trending
                                     </span>
+                                </div>
+                                <div class="position-absolute top-0 end-0 m-3">
+                                    @if($trending->price > 0 && ($trending->is_paid ?? true))
+                                        <span class="bg-gradient-to-r from-[#f47402] to-amber-500 text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-sm">
+                                            PREMIUM
+                                        </span>
+                                    @else
+                                        <span class="bg-[#10b981] text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-sm">
+                                            FREE
+                                        </span>
+                                    @endif
                                 </div>
                             </div>
                             <div class="card-body p-3.5 d-flex flex-column">

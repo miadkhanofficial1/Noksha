@@ -169,6 +169,10 @@ class AssetController extends Controller
             );
         }
 
+        if ($user && !$user->has_seen_creator_guidelines) {
+            $user->update(['has_seen_creator_guidelines' => true]);
+        }
+
         return redirect()->to(route('dashboard') . '#assets')
             ->with('success', '✨ Your design was uploaded, packaged, and published successfully!');
     }
