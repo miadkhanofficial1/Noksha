@@ -227,99 +227,114 @@
             </div>
         @endif
 
-        <!-- Responsive Grid with Density Switcher -->
-        <div :class="density === 'spacious' ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6' : 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6'">
+        <!-- Responsive Pinterest-Style Masonry Grid with Density Switcher -->
+        <div :class="density === 'spacious' ? 'columns-2 sm:columns-3 lg:columns-4 gap-5' : 'columns-2 sm:columns-3 lg:columns-4 xl:columns-5 gap-5'">
             @forelse($templates as $template)
-                <div class="group bg-white rounded-2xl border border-slate-200/75 overflow-hidden hover:shadow-xl hover:shadow-[#20165c]/6 hover:-translate-y-0.5 transition-all duration-300 flex flex-col justify-between relative">
+                @php
+                    $catName = $template->category ? $template->category->name : 'General';
+                    $creator = $template->user ?? $template->owner;
+                @endphp
+                <div class="break-inside-avoid mb-5 inline-block w-full bg-white rounded-2xl border border-slate-200/80 overflow-hidden hover:shadow-xl hover:shadow-[#20165c]/8 transition-all duration-300 group">
                     
-                    <div>
-                        <!-- Large Preview Thumbnail (aspect-[4/3]) -->
-                        <div class="aspect-[4/3] bg-slate-100 relative overflow-hidden block">
-                            <a href="{{ route('templates.show', $template->id) }}" class="block w-full h-full">
-                                <img src="{{ $template->thumbnail_url }}" 
-                                     alt="{{ $template->title }}" 
-                                     class="object-cover w-full h-full group-hover:scale-105 transition-transform duration-500"
-                                     onerror="this.src='{{ asset('images/logo.png') }}'">
-                            </a>
+                    <!-- Thumbnail Container (Natural Aspect Ratio, No Cropping) -->
+                    <div class="relative w-full overflow-hidden bg-slate-50 block">
+                        <a href="{{ route('templates.show', $template->id) }}" class="block w-full">
+                            <img src="{{ $template->thumbnail_url }}" 
+                                 alt="{{ $template->title }}" 
+                                 class="w-full h-auto block object-contain group-hover:scale-[1.03] transition-transform duration-500"
+                                 loading="lazy"
+                                 onerror="this.src='{{ asset('images/logo.png') }}'">
+                        </a>
 
-                            <!-- Top-Left Badges: Format & Pricing Tier -->
-                            <div class="absolute top-3 left-3 flex items-center gap-1.5 z-10 pointer-events-none">
-                                @if($template->price > 0 && ($template->is_paid ?? true))
-                                    <span class="bg-gradient-to-r from-[#f47402] to-amber-500 text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-sm">
-                                        PREMIUM
-                                    </span>
-                                @else
-                                    <span class="bg-[#10b981] text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-sm">
-                                        FREE
-                                    </span>
-                                @endif
-                                <span class="bg-[#20165c]/85 backdrop-blur-md text-white text-[10px] font-semibold tracking-wider uppercase px-2 py-1 rounded-full shadow-sm">
-                                    {{ strtoupper($template->file_type ?: 'FIG') }}
+                        <!-- Top-Left Badge: Category Pill in Dark Translucent Glass -->
+                        <span class="absolute top-3 left-3 z-10 bg-[#20165c]/85 backdrop-blur-sm text-white text-[11px] font-semibold px-2.5 py-1 rounded-full shadow-sm pointer-events-none">
+                            {{ $catName }}
+                        </span>
+
+                        <!-- Top-Right Badge: Tier Indicator (Crisp & High-Contrast) -->
+                        <div class="absolute top-3 right-3 z-10 pointer-events-none">
+                            @if($template->price > 0 && ($template->is_paid ?? true))
+                                <span class="bg-gradient-to-r from-[#f47402] to-amber-500 text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-sm">
+                                    PREMIUM
                                 </span>
-                            </div>
+                            @else
+                                <span class="bg-[#10b981] text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-sm">
+                                    FREE
+                                </span>
+                            @endif
+                        </div>
 
-                            <!-- Top-Right Hover Action: Circular Wishlist Button -->
-                            <div class="absolute top-3 right-3 z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                                @auth
-                                    <form action="{{ route('wishlist.store', $template->id) }}" method="POST" class="m-0 p-0">
-                                        @csrf
-                                        <button type="submit" 
-                                                class="w-8 h-8 rounded-full bg-white/95 backdrop-blur shadow-sm flex items-center justify-center text-[#20165c] hover:text-[#f47402] hover:scale-110 transition cursor-pointer" 
-                                                title="Save to Wishlist">
-                                            <i class="bi bi-heart text-xs"></i>
-                                        </button>
-                                    </form>
-                                @else
-                                    <a href="{{ route('login') }}" 
-                                       class="w-8 h-8 rounded-full bg-white/95 backdrop-blur shadow-sm flex items-center justify-center text-[#20165c] hover:text-[#f47402] hover:scale-110 transition" 
-                                       title="Save to Wishlist">
-                                        <i class="bi bi-heart text-xs"></i>
-                                    </a>
-                                @endauth
-                            </div>
-
-                            <!-- Bottom Hover Bar: Quick View & Download -->
-                            <div class="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/75 via-black/35 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-300 flex items-center justify-center pointer-events-none">
-                                <a href="{{ route('templates.show', $template->id) }}" 
-                                   class="pointer-events-auto px-4 py-1.5 rounded-xl text-xs font-bold text-white bg-[#20165c]/95 hover:bg-[#20165c] backdrop-blur shadow-md flex items-center gap-1.5 transform translate-y-2 group-hover:translate-y-0 transition-all duration-300">
-                                    <span>View & Download</span>
-                                    <i class="bi bi-arrow-right text-xs"></i>
+                        <!-- Top-Right Hover Action: Circular Floating Wishlist Button (Below Tier Badge, No Overlap) -->
+                        <div class="absolute top-11 right-3 z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                            @auth
+                                <form action="{{ route('wishlist.store', $template->id) }}" method="POST" class="m-0 p-0">
+                                    @csrf
+                                    <button type="submit" 
+                                            class="w-8 h-8 rounded-full bg-white/95 backdrop-blur shadow-md flex items-center justify-center text-[#20165c] hover:text-[#f47402] hover:scale-110 transition cursor-pointer" 
+                                            title="Save to Wishlist">
+                                        <i class="bi bi-heart-fill text-xs"></i>
+                                    </button>
+                                </form>
+                            @else
+                                <a href="{{ route('login') }}" 
+                                   class="w-8 h-8 rounded-full bg-white/95 backdrop-blur shadow-md flex items-center justify-center text-[#20165c] hover:text-[#f47402] hover:scale-110 transition" 
+                                   title="Save to Wishlist">
+                                    <i class="bi bi-heart-fill text-xs"></i>
                                 </a>
+                            @endauth
+                        </div>
+
+                        <!-- Bottom Hover Bar: Quick View & Download -->
+                        <div class="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/75 via-black/35 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-300 flex items-center justify-center pointer-events-none">
+                            <a href="{{ route('templates.show', $template->id) }}" 
+                               class="pointer-events-auto px-4 py-1.5 rounded-xl text-xs font-bold text-white bg-[#20165c]/95 hover:bg-[#20165c] backdrop-blur shadow-md flex items-center gap-1.5 transform translate-y-2 group-hover:translate-y-0 transition-all duration-300">
+                                <span>View & Download</span>
+                                <i class="bi bi-arrow-right text-xs"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Clean Pinterest-Inspired Card Footer Metadata -->
+                    <div class="p-3.5 bg-white space-y-2">
+                        <!-- Row 1: Title & Price -->
+                        <div class="flex items-center justify-between gap-2.5">
+                            <a href="{{ route('templates.show', $template->id) }}" 
+                               class="font-semibold text-[#20165c] text-sm truncate hover:text-[#f47402] transition-colors" 
+                               title="{{ $template->title }}">
+                                {{ $template->title }}
+                            </a>
+                            <div class="shrink-0 text-right">
+                                @if($template->price == 0 || !$template->is_paid)
+                                    <span class="text-[#10b981] font-bold text-sm">Free</span>
+                                @else
+                                    <span class="text-[#f47402] font-bold text-sm">৳{{ number_format($template->price) }}</span>
+                                @endif
                             </div>
                         </div>
 
-                        <!-- Minimalist Card Footer -->
-                        <div class="p-3.5 flex items-center justify-between gap-3 bg-white">
-                            <div class="min-w-0 flex-1">
-                                <a href="{{ route('templates.show', $template->id) }}" 
-                                   class="font-semibold text-[#20165c] text-sm truncate block hover:text-[#f47402] transition-colors" 
-                                   title="{{ $template->title }}">
-                                    {{ $template->title }}
-                                </a>
-                                <div class="flex items-center gap-1 text-xs text-slate-500 mt-1 truncate">
-                                    <span class="truncate">by 
-                                        @if($template->owner)
-                                            <a href="{{ route('user.profile', $template->owner->username ?: $template->owner->id) }}" class="text-slate-700 hover:text-[#20165c] font-medium">
-                                                {{ $template->owner->name }}
-                                            </a>
-                                        @else
-                                            <span class="text-slate-700 font-medium">Noksha Creator</span>
-                                        @endif
-                                    </span>
-                                    @if($template->owner && $template->owner->isKycVerified())
-                                        <i class="bi bi-patch-check-fill text-emerald-500 text-[11px] shrink-0" title="Verified Creator"></i>
+                        <!-- Row 2: Creator, KYC Verified, Rating & File Format -->
+                        <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-100 text-xs">
+                            <div class="flex items-center gap-1.5 min-w-0 text-slate-500 truncate">
+                                <span class="truncate">
+                                    @if($creator)
+                                        <a href="{{ route('user.profile', $creator->username ?: $creator->id) }}" class="text-slate-700 hover:text-[#20165c] font-medium truncate">
+                                            {{ $creator->name }}
+                                        </a>
+                                    @else
+                                        <span class="text-slate-700 font-medium">Noksha Creator</span>
                                     @endif
-                                </div>
-                            </div>
-
-                            <!-- Price Tag -->
-                            <div class="text-right shrink-0">
-                                @if($template->price == 0 || !$template->is_paid)
-                                    <span class="text-[#10b981] font-bold text-sm font-sans">Free</span>
-                                @else
-                                    <span class="text-[#20165c] font-bold text-sm font-sans">৳{{ number_format($template->price) }}</span>
+                                </span>
+                                @if($creator && $creator->isKycVerified())
+                                    <i class="bi bi-patch-check-fill text-emerald-500 text-[11px] shrink-0" title="Verified Creator"></i>
                                 @endif
+                                <span class="text-slate-300">•</span>
+                                <span class="inline-flex items-center text-amber-500 font-semibold shrink-0">
+                                    <i class="bi bi-star-fill text-amber-400 text-[10px] mr-1"></i>{{ $template->average_rating ?? '5.0' }}
+                                </span>
                             </div>
+                            <span class="text-[11px] font-semibold uppercase text-slate-500 bg-slate-100 px-2 py-0.5 rounded shrink-0 font-mono">
+                                {{ strtoupper($template->file_type ?: 'FIG') }}
+                            </span>
                         </div>
                     </div>
 

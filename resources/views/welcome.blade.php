@@ -916,150 +916,146 @@
             @include('partials.skeleton-cards', ['count' => 6])
         </div>
 
-        <!-- DYNAMIC DATABASE APPROVED TEMPLATE CARDS GRID -->
-        <div class="row g-4 mt-8 relative z-0" id="templateCardsContainer">
+        <!-- DYNAMIC DATABASE APPROVED TEMPLATE CARDS GRID (Pinterest-Style Masonry) -->
+        <div class="columns-2 sm:columns-3 lg:columns-4 xl:columns-5 gap-5 mt-8 relative z-0" id="templateCardsContainer">
             @if($resources->count() > 0)
                 @foreach($resources as $resource)
                     @php
                         $catName = $resource->category ? $resource->category->name : 'General';
-                        $gradClass = 'card-grad-' . (($loop->index % 4) + 1);
+                        $creator = $resource->user ?? $resource->owner;
                     @endphp
-                    <div class="col-12 col-md-6 col-lg-4 template-card-item" 
+                    <div class="template-card-item break-inside-avoid mb-5 inline-block w-full bg-white rounded-2xl border border-slate-200/80 overflow-hidden hover:shadow-xl hover:shadow-[#20165c]/8 transition-all duration-300 group" 
                          data-title="{{ strtolower($resource->title) }}" 
                          data-category="{{ $catName }}" 
                          data-price="{{ $resource->is_paid ? 'paid' : 'free' }}" 
                          data-downloads="{{ $resource->downloads }}" 
                          data-price-val="{{ $resource->price }}" 
                          data-id="{{ $resource->id }}">
-                        <div class="card h-100 bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 group">
-                            <!-- Preview Media Container with Behance Hover Overlay -->
-                            <div class="position-relative overflow-hidden bg-slate-900" style="height: 250px;">
-                                <a href="{{ route('resource.show', $resource->slug ?? $resource->id) }}" class="d-block w-100 h-100 text-decoration-none">
-                                    @if($resource->preview_image)
-                                        <img src="{{ $resource->thumbnail_url }}" class="w-100 h-100 object-fit-cover group-hover:scale-105 transition-transform duration-500" alt="{{ $resource->title }}" loading="lazy">
-                                    @else
-                                        <div class="w-100 h-100 {{ $gradClass }} p-4 d-flex align-items-center justify-content-center text-white group-hover:scale-105 transition-transform duration-500">
-                                            <svg width="68" height="68" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="opacity-90">
-                                                <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
-                                                <line x1="8" y1="21" x2="16" y2="21"></line>
-                                                <line x1="12" y1="17" x2="12" y2="21"></line>
-                                            </svg>
-                                        </div>
-                                    @endif
-                                </a>
+                        
+                        <!-- Thumbnail Container (Natural Aspect Ratio, No Cropping) -->
+                        <div class="relative w-full overflow-hidden bg-slate-50 block">
+                            <a href="{{ route('resource.show', $resource->slug ?? $resource->id) }}" class="block w-full">
+                                @if($resource->preview_image || $resource->thumbnail_url)
+                                    <img src="{{ $resource->thumbnail_url }}" 
+                                         alt="{{ $resource->title }}" 
+                                         class="w-full h-auto block object-contain group-hover:scale-[1.03] transition-transform duration-500" 
+                                         loading="lazy" 
+                                         onerror="this.src='{{ asset('images/logo.png') }}'">
+                                @else
+                                    <div class="w-full py-16 px-4 bg-gradient-to-br from-[#20165c]/10 to-purple-50 flex items-center justify-center text-[#20165c]/60 group-hover:scale-[1.03] transition-transform duration-500">
+                                        <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                                            <line x1="8" y1="21" x2="16" y2="21"></line>
+                                            <line x1="12" y1="17" x2="12" y2="21"></line>
+                                        </svg>
+                                    </div>
+                                @endif
+                            </a>
 
-                                <!-- Floating Category Badge (Default View) -->
-                                <span class="position-absolute top-0 start-0 m-3 badge bg-white/90 backdrop-blur-sm text-[#121826] rounded-pill shadow-sm px-2.5 py-1 font-bold extra-small pointer-events-none group-hover:opacity-0 transition-opacity">
-                                    {{ $catName }}
-                                </span>
+                            <!-- Top-Left Badge: Category Pill in Dark Translucent Glass -->
+                            <span class="absolute top-3 left-3 z-10 bg-[#20165c]/85 backdrop-blur-sm text-white text-[11px] font-semibold px-2.5 py-1 rounded-full shadow-sm pointer-events-none">
+                                {{ $catName }}
+                            </span>
 
-                                <!-- Floating Pricing Badge -->
+                            <!-- Top-Right Badge: Tier Indicator (Crisp & High-Contrast) -->
+                            <div class="absolute top-3 right-3 z-10 pointer-events-none">
                                 @if($resource->price > 0 && ($resource->is_paid ?? true))
-                                    <span class="position-absolute top-0 end-0 m-3 bg-gradient-to-r from-[#f47402] to-amber-500 text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-sm z-10 pointer-events-none">
+                                    <span class="bg-gradient-to-r from-[#f47402] to-amber-500 text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-sm">
                                         PREMIUM
                                     </span>
                                 @else
-                                    <span class="position-absolute top-0 end-0 m-3 bg-[#10b981] text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-sm z-10 pointer-events-none">
+                                    <span class="bg-[#10b981] text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-sm">
                                         FREE
                                     </span>
                                 @endif
-
-                                <!-- Behance Hover Overlay -->
-                                <div class="position-absolute inset-0 d-flex flex-column justify-content-between p-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" style="background: linear-gradient(to bottom, rgba(0,0,0,0.65) 0%, rgba(0,0,0,0.2) 50%, rgba(0,0,0,0.85) 100%);">
-                                    <!-- Top Row: Category & Quick Save Actions -->
-                                    <div class="d-flex align-items-center justify-content-between w-100 pointer-events-auto">
-                                        <span class="badge bg-white/95 text-[#20165c] rounded-pill px-2.5 py-1 font-bold extra-small shadow-sm">
-                                            {{ $catName }}
-                                        </span>
-                                        <div class="d-flex align-items-center gap-1.5">
-                                            <form action="{{ route('wishlist.store', $resource->id) }}" method="POST" class="m-0">
-                                                @csrf
-                                                <button type="submit" class="btn btn-sm rounded-circle bg-white/95 hover:bg-white text-rose-500 shadow-sm p-1.5 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;" title="Save to Wishlist">
-                                                    <i class="bi bi-heart-fill small"></i>
-                                                </button>
-                                            </form>
-                                            <form action="{{ route('cart.store', $resource->id) }}" method="POST" class="m-0">
-                                                @csrf
-                                                <button type="submit" class="btn btn-sm rounded-circle bg-white/95 hover:bg-white text-[#20165c] shadow-sm p-1.5 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;" title="Add to Cart">
-                                                    <i class="bi bi-cart-plus-fill small"></i>
-                                                </button>
-                                            </form>
-                                        </div>
-                                    </div>
-
-                                    <!-- Bottom Row: Creator Info & View Action -->
-                                    <div class="d-flex align-items-center justify-content-between w-100 pointer-events-auto">
-                                        <div class="d-flex align-items-center gap-2 min-w-0">
-                                            @if($resource->owner && $resource->owner->avatar)
-                                                <img src="{{ asset('storage/' . $resource->owner->avatar) }}" alt="{{ $resource->owner->name }}" class="rounded-circle border border-white/50 shrink-0 object-cover" style="width: 28px; height: 28px;">
-                                            @else
-                                                <div class="rounded-circle bg-[#20165c] text-white extra-small fw-bold d-flex align-items-center justify-content-center shrink-0 border border-white/50" style="width: 28px; height: 28px;">
-                                                    {{ strtoupper(substr($resource->owner?->name ?? 'N', 0, 1)) }}
-                                                </div>
-                                            @endif
-                                            <div class="min-w-0">
-                                                <div class="text-white fw-bold extra-small text-truncate d-inline-flex align-items-center gap-1" style="max-width: 130px;">
-                                                    <span class="text-truncate">{{ $resource->owner?->name ?? 'Noksha Creator' }}</span>
-                                                    @if($resource->owner && $resource->owner->isKycVerified())
-                                                        <i class="bi bi-patch-check-fill text-emerald-400 text-[10px] shrink-0" title="Verified Creator"></i>
-                                                    @endif
-                                                </div>
-                                                <div class="text-white-50 font-monospace extra-small" style="font-size: 0.68rem;">
-                                                    <i class="bi bi-download me-0.5"></i>{{ number_format($resource->downloads) }}
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <a href="{{ route('resource.show', $resource->slug ?? $resource->id) }}" class="btn btn-sm rounded-pill px-3 py-1 text-white font-bold extra-small shadow-sm" style="background: #f47402;">
-                                            View
-                                        </a>
-                                    </div>
-                                </div>
                             </div>
 
-                            <!-- Clean Bottom Information Bar -->
-                            <div class="p-3.5 d-flex flex-column bg-white">
-                                <div class="d-flex align-items-center justify-content-between gap-2 mb-1.5">
-                                    <h6 class="fw-bold text-[#121826] mb-0 text-truncate flex-grow-1" title="{{ $resource->title }}">
-                                        <a href="{{ route('resource.show', $resource->slug ?? $resource->id) }}" class="text-[#121826] hover:text-[#20165c] text-decoration-none transition-colors">
-                                            {{ $resource->title }}
-                                        </a>
-                                    </h6>
-                                    <!-- Price Pill -->
-                                    <div class="shrink-0 text-end">
-                                        @if($resource->is_paid && $resource->price > 0)
-                                            <span class="fw-black text-[#f47402] fs-6">৳{{ number_format($resource->price, 2) }}</span>
-                                        @else
-                                            <span class="fw-black text-emerald-600 fs-6">Free</span>
-                                        @endif
-                                    </div>
-                                </div>
+                            <!-- Top-Right Hover Action: Circular Floating Wishlist Button (Below Tier Badge, No Overlap) -->
+                            <div class="absolute top-11 right-3 z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                                @auth
+                                    <form action="{{ route('wishlist.store', $resource->id) }}" method="POST" class="m-0 p-0">
+                                        @csrf
+                                        <button type="submit" 
+                                                class="w-8 h-8 rounded-full bg-white/95 backdrop-blur shadow-md flex items-center justify-center text-[#20165c] hover:text-[#f47402] hover:scale-110 transition cursor-pointer" 
+                                                title="Save to Wishlist">
+                                            <i class="bi bi-heart-fill text-xs"></i>
+                                        </button>
+                                    </form>
+                                @else
+                                    <a href="{{ route('login') }}" 
+                                       class="w-8 h-8 rounded-full bg-white/95 backdrop-blur shadow-md flex items-center justify-center text-[#20165c] hover:text-[#f47402] hover:scale-110 transition" 
+                                       title="Save to Wishlist">
+                                        <i class="bi bi-heart-fill text-xs"></i>
+                                    </a>
+                                @endauth
+                            </div>
 
-                                <div class="d-flex align-items-center justify-content-between pt-2 border-top border-slate-100 text-slate-500 extra-small">
-                                    <div class="d-flex align-items-center gap-1.5">
-                                        <span class="badge bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-medium">
-                                            {{ $catName }}
-                                        </span>
-                                        <span class="text-slate-400">•</span>
-                                        <span class="d-inline-flex align-items-center text-amber-600 fw-semibold">
-                                            <i class="bi bi-star-fill text-amber-400 me-1"></i>{{ $resource->average_rating ?? '5.0' }}
-                                        </span>
-                                    </div>
-                                    <span class="text-slate-400 font-mono text-[11px] uppercase">
-                                        {{ strtoupper($resource->file_type ?? 'ZIP') }}
-                                    </span>
-                                </div>
+                            <!-- Bottom Hover Bar: Quick View & Download -->
+                            <div class="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/75 via-black/35 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-300 flex items-center justify-center pointer-events-none">
+                                <a href="{{ route('resource.show', $resource->slug ?? $resource->id) }}" 
+                                   class="pointer-events-auto px-4 py-1.5 rounded-xl text-xs font-bold text-white bg-[#20165c]/95 hover:bg-[#20165c] backdrop-blur shadow-md flex items-center gap-1.5 transform translate-y-2 group-hover:translate-y-0 transition-all duration-300">
+                                    <span>View & Download</span>
+                                    <i class="bi bi-arrow-right text-xs"></i>
+                                </a>
                             </div>
                         </div>
+
+                        <!-- Clean Pinterest-Inspired Card Footer Metadata -->
+                        <div class="p-3.5 bg-white space-y-2">
+                            <!-- Row 1: Title & Price -->
+                            <div class="flex items-center justify-between gap-2.5">
+                                <a href="{{ route('resource.show', $resource->slug ?? $resource->id) }}" 
+                                   class="font-semibold text-[#20165c] text-sm truncate hover:text-[#f47402] transition-colors" 
+                                   title="{{ $resource->title }}">
+                                    {{ $resource->title }}
+                                </a>
+                                <div class="shrink-0 text-right">
+                                    @if($resource->price == 0 || !$resource->is_paid)
+                                        <span class="text-[#10b981] font-bold text-sm">Free</span>
+                                    @else
+                                        <span class="text-[#f47402] font-bold text-sm">৳{{ number_format($resource->price) }}</span>
+                                    @endif
+                                </div>
+                            </div>
+
+                            <!-- Row 2: Creator, KYC Verified, Rating & File Format -->
+                            <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-100 text-xs">
+                                <div class="flex items-center gap-1.5 min-w-0 text-slate-500 truncate">
+                                    <span class="truncate">
+                                        @if($creator)
+                                            <a href="{{ route('user.profile', $creator->username ?: $creator->id) }}" class="text-slate-700 hover:text-[#20165c] font-medium truncate">
+                                                {{ $creator->name }}
+                                            </a>
+                                        @else
+                                            <span class="text-slate-700 font-medium">Noksha Creator</span>
+                                        @endif
+                                    </span>
+                                    @if($creator && $creator->isKycVerified())
+                                        <i class="bi bi-patch-check-fill text-emerald-500 text-[11px] shrink-0" title="Verified Creator"></i>
+                                    @endif
+                                    <span class="text-slate-300">•</span>
+                                    <span class="inline-flex items-center text-amber-500 font-semibold shrink-0">
+                                        <i class="bi bi-star-fill text-amber-400 text-[10px] mr-1"></i>{{ $resource->average_rating ?? '5.0' }}
+                                    </span>
+                                </div>
+                                <span class="text-[11px] font-semibold uppercase text-slate-500 bg-slate-100 px-2 py-0.5 rounded shrink-0 font-mono">
+                                    {{ strtoupper($resource->file_type ?: 'FIG') }}
+                                </span>
+                            </div>
+                        </div>
+
                     </div>
                 @endforeach
 
-                <!-- Pagination Links -->
-                <div class="col-12 mt-4 d-flex justify-content-center">
-                    {{ $resources->links() }}
-                </div>
+                <!-- Pagination Links (Spans across masonry columns) -->
+                @if($resources->hasPages())
+                    <div class="[column-span:all] w-full pt-8 pb-4 flex justify-center">
+                        {{ $resources->links() }}
+                    </div>
+                @endif
             @else
                 <!-- EMPTY STATE WHEN ZERO APPROVED RESOURCES EXIST -->
-                <div class="col-12 text-center py-5">
+                <div class="[column-span:all] w-full text-center py-12">
                     <div class="p-4 bg-primary bg-opacity-10 text-primary rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 84px; height: 84px;">
                         <i class="bi bi-rocket-takeoff fs-1"></i>
                     </div>
