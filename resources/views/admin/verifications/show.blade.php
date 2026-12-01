@@ -1,8 +1,8 @@
 @extends('layouts.admin')
 
-@section('title', 'Verification Review - ' . $verification->full_name . ' - Noksha Admin HQ')
+@section('title', 'KYC Review - ' . $verification->full_name . ' - Noksha Admin')
 @section('page_title', 'KYC Review')
-@section('page_heading', 'Contributor Verification Details')
+@section('page_heading', 'KYC Verification Details')
 
 @section('content')
 <div class="space-y-6">

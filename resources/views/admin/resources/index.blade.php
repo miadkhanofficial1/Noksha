@@ -1,8 +1,8 @@
 @extends('layouts.admin')
 
-@section('title', 'Resource Moderation Center - Noksha Admin HQ')
-@section('page_title', 'Moderation')
-@section('page_heading', 'Resource Moderation Center')
+@section('title', 'Resource Moderation - Noksha Admin')
+@section('page_title', 'Resource Moderation')
+@section('page_heading', 'Resource Moderation')
 
 @section('content')
 <div class="space-y-6">

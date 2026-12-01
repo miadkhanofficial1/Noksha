@@ -1,8 +1,8 @@
 @extends('layouts.admin')
 
-@section('title', 'Financials & Payouts - Noksha Admin HQ')
-@section('page_title', 'Financials')
-@section('page_heading', 'Financials & Creator Payouts Ledger')
+@section('title', 'Payouts - Noksha Admin')
+@section('page_title', 'Payouts')
+@section('page_heading', 'Financials & Payouts')
 
 @section('content')
 <div class="space-y-6">

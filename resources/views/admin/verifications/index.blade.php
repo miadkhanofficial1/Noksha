@@ -1,8 +1,8 @@
 @extends('layouts.admin')
 
-@section('title', 'Contributor Verification Hub - Noksha Admin HQ')
-@section('page_title', 'Seller Verifications')
-@section('page_heading', 'Contributor Verification Hub')
+@section('title', 'KYC Verifications - Noksha Admin')
+@section('page_title', 'KYC Verifications')
+@section('page_heading', 'KYC Verifications')
 
 @section('content')
 <div class="space-y-6">
@@ -21,7 +21,7 @@
                 </div>
                 <div class="mt-3">
                     <div class="text-2xl font-black text-[#f47402]">{{ number_format($pendingCount) }}</div>
-                    <div class="text-[11px] text-slate-500 mt-1">Awaiting Super Admin inspection</div>
+                    <div class="text-[11px] text-slate-500 mt-1">Pending review</div>
                 </div>
             </div>
         </a>

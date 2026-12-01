@@ -1,6 +1,8 @@
 @extends('layouts.admin')
 
-@section('title', 'Services, Escrow & Disputes Hub - Noksha HQ')
+@section('title', 'Services & Escrow - Noksha Admin')
+@section('page_title', 'Services & Escrow')
+@section('page_heading', 'Services & Escrow')
 
 @section('content')
 <div class="space-y-6">
@@ -10,24 +12,18 @@
     <!-- ======================================================== -->
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 mb-1">
-                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-orange-50 text-[#f47402] border border-orange-200">
-                    🛠️ Creator Services & Escrow Engine
-                </span>
-                <span class="text-xs text-slate-400 font-mono">Live Arbitration</span>
-            </div>
-            <h1 class="text-2xl font-black text-[#121826] tracking-tight">Services & Escrow Command Center</h1>
-            <p class="text-sm text-slate-500 mb-0">Arbitration console, live escrow tracking, creator catalogue & demerit control</p>
+            <h2 class="text-xl font-bold text-[#121826] tracking-tight">Services & Escrow</h2>
+            <p class="text-sm text-slate-500 mb-0">Manage active service orders, escrow disputes, creator listings, and demerits.</p>
         </div>
 
         <div class="flex items-center gap-2.5 flex-wrap">
             <a href="{{ route('admin.finance.index') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition shadow-xs">
                 <i class="bi bi-cash-stack text-teal-600"></i>
-                <span>Platform Financials</span>
+                <span>Financials</span>
             </a>
             <a href="{{ route('admin.dashboard') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-[#20165c] hover:bg-[#181045] transition shadow-xs">
                 <i class="bi bi-speedometer2"></i>
-                <span>Executive HQ</span>
+                <span>Overview</span>
             </a>
         </div>
     </div>

@@ -1,8 +1,8 @@
 @extends('layouts.admin')
 
-@section('title', 'Design Contest Moderation & Control - Noksha Admin HQ')
-@section('page_title', 'Contest Control')
-@section('page_heading', 'Design Contest Moderation Hub')
+@section('title', 'Contests & Escrow - Noksha Admin')
+@section('page_title', 'Contests & Escrow')
+@section('page_heading', 'Contests & Escrow')
 
 @section('content')
 <div class="space-y-6">

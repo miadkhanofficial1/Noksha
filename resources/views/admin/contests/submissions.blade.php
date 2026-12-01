@@ -1,8 +1,8 @@
 @extends('layouts.admin')
 
-@section('title', 'Contest Submissions & Winner Selection - Noksha Admin HQ')
+@section('title', 'Contest Submissions - Noksha Admin')
 @section('page_title', 'Contest Submissions')
-@section('page_heading', 'Contest Entries & Winner Override')
+@section('page_heading', 'Contest Submissions')
 
 @section('content')
 <div class="space-y-6">
@@ -12,7 +12,7 @@
         <div class="flex items-center justify-between flex-wrap gap-4">
             <div>
                 <a href="{{ route('admin.contests.index') }}" class="text-xs text-[#20165c] font-bold hover:underline inline-flex items-center gap-1 mb-2">
-                    <i class="bi bi-arrow-left"></i> Back to Contest Hub
+                    <i class="bi bi-arrow-left"></i> Back to Contests
                 </a>
                 <h2 class="text-xl font-black text-[#121826] flex items-center gap-2">
                     <i class="bi bi-trophy-fill text-[#f47402]"></i> {{ $contest->title }}

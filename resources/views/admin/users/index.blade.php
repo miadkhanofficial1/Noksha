@@ -1,8 +1,8 @@
 @extends('layouts.admin')
 
-@section('title', 'User & KYC Verification Hub - Noksha Admin HQ')
-@section('page_title', 'User Management')
-@section('page_heading', 'User & KYC Verification Hub')
+@section('title', 'Users & KYC - Noksha Admin')
+@section('page_title', 'Users & KYC')
+@section('page_heading', 'Users & KYC')
 
 @section('content')
 <div class="space-y-6">
@@ -206,7 +206,7 @@
                         <th class="px-4 py-3.5">KYC Verification</th>
                         <th class="px-4 py-3.5">Assets</th>
                         <th class="px-4 py-3.5">Joined</th>
-                        <th class="px-5 py-3.5 text-right">Executive Controls</th>
+                        <th class="px-5 py-3.5 text-right">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">

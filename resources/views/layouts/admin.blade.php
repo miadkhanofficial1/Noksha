@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Admin HQ - Noksha')</title>
+    <title>@yield('title', 'Admin - Noksha')</title>
 
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
@@ -109,14 +109,11 @@
             
             <!-- Brand / Logo Header -->
             <div class="h-16 flex items-center justify-between px-5 border-b border-slate-200 bg-white">
-                <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 group">
-                    <img src="{{ asset('images/logo.png') }}" alt="Noksha" class="h-9 w-auto object-contain">
-                    <div>
-                        <div class="flex items-center gap-1.5">
-                            <span class="font-extrabold text-[#20165c] text-base tracking-tight">NOKSHA</span>
-                            <span class="text-[10px] uppercase font-bold tracking-widest bg-purple-50 text-[#20165c] border border-purple-200 rounded px-1.5 py-0.5">HQ</span>
-                        </div>
-                        <span class="text-[10px] text-slate-500 font-semibold block -mt-0.5 tracking-wider">COMMAND CENTER</span>
+                <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5 group">
+                    <img src="{{ asset('images/logo.png') }}" alt="Noksha" class="h-8 w-auto object-contain">
+                    <div class="flex items-center gap-2">
+                        <span class="font-bold text-[#20165c] text-base tracking-tight">Noksha</span>
+                        <span class="bg-[#20165c]/10 text-[#20165c] text-xs font-semibold px-2 py-0.5 rounded-md">Admin</span>
                     </div>
                 </a>
                 <button id="close-sidebar-btn" class="lg:hidden text-slate-400 hover:text-slate-700 p-1">
@@ -127,7 +124,7 @@
             <!-- Navigation Links -->
             <div class="flex-1 overflow-y-auto px-3 py-4 space-y-1.5">
                 <div class="px-3 pt-1 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                    Executive Control
+                    Management
                 </div>
 
                 <!-- Dashboard -->
@@ -135,7 +132,7 @@
                    class="sidebar-link flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm transition-all duration-200 text-slate-700 hover:text-[#20165c] hover:bg-purple-50/70 {{ str_starts_with($currentRoute, 'admin.dashboard') ? 'active' : '' }}">
                     <div class="flex items-center gap-3">
                         <i class="bi bi-grid-1x2-fill text-[#20165c] text-base"></i>
-                        <span>Dashboard & Analytics</span>
+                        <span>Overview</span>
                     </div>
                 </a>
 
@@ -158,7 +155,7 @@
                    class="sidebar-link flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm transition-all duration-200 text-slate-700 hover:text-[#20165c] hover:bg-purple-50/70 {{ str_starts_with($currentRoute, 'admin.users') || str_starts_with($currentRoute, 'admin.verifications') ? 'active' : '' }}">
                     <div class="flex items-center gap-3">
                         <i class="bi bi-people-fill text-sky-600 text-base"></i>
-                        <span>User & KYC Hub</span>
+                        <span>Users & KYC</span>
                     </div>
                     @if($pendingKycCount > 0)
                         <span class="bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold px-2 py-0.5 rounded-full">
@@ -172,7 +169,7 @@
                    class="sidebar-link flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm transition-all duration-200 text-slate-700 hover:text-[#20165c] hover:bg-purple-50/70 {{ str_starts_with($currentRoute, 'admin.contests') ? 'active' : '' }}">
                     <div class="flex items-center gap-3">
                         <i class="bi bi-trophy-fill text-[#f47402] text-base"></i>
-                        <span>Contest Hub & Escrow</span>
+                        <span>Contests & Escrow</span>
                     </div>
                     @if($pendingContestsCount > 0)
                         <span class="bg-amber-50 text-amber-700 border border-amber-200 text-xs font-bold px-2 py-0.5 rounded-full animate-pulse">
@@ -203,7 +200,7 @@
                 </a>
 
                 <div class="px-3 pt-4 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                    Finance & Operations
+                    Finance
                 </div>
 
                 <!-- Financials & Payouts -->
@@ -211,7 +208,7 @@
                    class="sidebar-link flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm transition-all duration-200 text-slate-700 hover:text-[#20165c] hover:bg-purple-50/70 {{ (str_starts_with($currentRoute, 'admin.finance') || str_starts_with($currentRoute, 'admin.payouts')) ? 'active' : '' }}">
                     <div class="flex items-center gap-3">
                         <i class="bi bi-cash-stack text-teal-600 text-base"></i>
-                        <span>Financials & Payouts</span>
+                        <span>Financials</span>
                     </div>
                     @if($pendingPayoutsCount > 0)
                         <span class="bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold px-2 py-0.5 rounded-full animate-pulse">
@@ -220,7 +217,7 @@
                     @endif
                 </a>
 
-                <!-- Services & Escrow Hub -->
+                <!-- Services & Escrow -->
                 <a href="{{ route('admin.services-hub.index') }}"
                    class="sidebar-link flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm transition-all duration-200 text-slate-700 hover:text-[#20165c] hover:bg-purple-50/70 {{ str_starts_with($currentRoute, 'admin.services-hub') ? 'active' : '' }}">
                     <div class="flex items-center gap-3">
@@ -234,12 +231,12 @@
                     @endif
                 </a>
 
-                <!-- Live System Logs -->
+                <!-- System Logs -->
                 <a href="{{ route('admin.logs.index') }}"
                    class="sidebar-link flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm transition-all duration-200 text-slate-700 hover:text-[#20165c] hover:bg-purple-50/70 {{ str_starts_with($currentRoute, 'admin.logs') ? 'active' : '' }}">
                     <div class="flex items-center gap-3">
                         <i class="bi bi-terminal-fill text-slate-600 text-base"></i>
-                        <span>Live System Logs</span>
+                        <span>System Logs</span>
                     </div>
                 </a>
 
@@ -302,7 +299,7 @@
         <!-- ============================================================ -->
         <div class="flex-1 flex flex-col min-w-0 overflow-hidden bg-[#f8fafc]">
 
-            <!-- TOP EXECUTIVE HEADER BAR -->
+            <!-- TOP HEADER BAR -->
             <header class="h-16 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between z-10 transition-colors duration-200">
                 <!-- Left: Mobile Toggle & Breadcrumbs -->
                 <div class="flex items-center gap-3 sm:gap-4">
@@ -311,31 +308,22 @@
                     </button>
                     <div>
                         <div class="flex items-center gap-2 text-xs text-slate-500">
-                            <span>Admin HQ</span>
+                            <span>Admin</span>
                             <i class="bi bi-chevron-right text-[9px]"></i>
-                            <span class="text-[#121826] font-semibold">@yield('page_title', 'Command Center')</span>
+                            <span class="text-[#121826] font-semibold">@yield('page_title', 'Overview')</span>
                         </div>
                         <h1 class="text-base sm:text-lg font-bold text-[#121826] tracking-tight">
-                            @yield('page_heading', 'Executive Dashboard')
+                            @yield('page_heading', 'Overview')
                         </h1>
                     </div>
                 </div>
 
-                <!-- Right: System Status & Controls -->
+                <!-- Right: Controls -->
                 <div class="flex items-center gap-2 sm:gap-4">
-                    <!-- Live System Indicator -->
-                    <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold">
-                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
-                        <span class="w-2 h-2 rounded-full bg-emerald-500 -ml-4"></span>
-                        <span>System Operational</span>
-                        <span class="text-slate-300">|</span>
-                        <span class="font-mono text-[11px] text-slate-500">PHP {{ PHP_VERSION }}</span>
-                    </div>
-
                     <!-- Creator Guidelines Quick Button -->
-                    <button type="button" onclick="openUploadGuidelinesModal()" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-200 text-[#20165c] hover:bg-purple-50 hover:border-purple-200 text-xs font-semibold shadow-sm transition-all cursor-pointer" title="Inspect Noksha Creator Upload Guidelines">
+                    <button type="button" onclick="openUploadGuidelinesModal()" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-200 text-[#20165c] hover:bg-purple-50 hover:border-purple-200 text-xs font-semibold shadow-sm transition-all cursor-pointer" title="View Creator Upload Guidelines">
                         <i class="bi bi-journal-text text-sm text-[#20165c]"></i>
-                        <span>📖 Guidelines</span>
+                        <span>Guidelines</span>
                     </button>
 
                     <!-- Admin Profile Quick Dropdown -->
@@ -366,7 +354,7 @@
                                 <i class="bi bi-shop me-1.5 text-[#20165c]"></i> Marketplace Store
                             </a>
                             <a href="{{ route('admin.dashboard') }}" class="block px-4 py-2 text-xs text-slate-700 hover:bg-slate-50">
-                                <i class="bi bi-speedometer2 me-1.5 text-emerald-600"></i> Command Center
+                                <i class="bi bi-speedometer2 me-1.5 text-emerald-600"></i> Admin Dashboard
                             </a>
                             <button type="button" onclick="openUploadGuidelinesModal()" class="w-full text-left px-4 py-2 text-xs text-slate-700 hover:bg-purple-50 hover:text-[#20165c] transition-colors flex items-center gap-1.5 cursor-pointer">
                                 <i class="bi bi-journal-text me-1.5 text-[#20165c]"></i> Creator Guidelines

@@ -1,8 +1,8 @@
 @extends('layouts.admin')
 
-@section('title', 'Support Messages Inbox - Noksha Admin HQ')
-@section('page_title', 'Support Inbox')
-@section('page_heading', 'Customer Support Messages & Inquiries')
+@section('title', 'Support Messages - Noksha Admin')
+@section('page_title', 'Support Messages')
+@section('page_heading', 'Support Messages')
 
 @section('content')
 <div x-data="supportInboxComponent()" class="space-y-6">

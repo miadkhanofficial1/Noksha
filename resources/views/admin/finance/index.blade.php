@@ -1,8 +1,8 @@
 @extends('layouts.admin')
 
-@section('title', 'Financial Analytics & Platform Commission - Noksha Admin HQ')
-@section('page_title', 'Finance & Commissions')
-@section('page_heading', 'Financial Intelligence & Payout Operations')
+@section('title', 'Financials - Noksha Admin')
+@section('page_title', 'Financials')
+@section('page_heading', 'Financials & Payouts')
 
 @section('content')
 <div x-data="{
@@ -484,9 +484,9 @@
             <div>
                 <div class="flex items-center gap-2">
                     <i class="bi bi-journal-text text-[#20165c] text-base"></i>
-                    <h2 class="text-base font-bold text-[#121826]">Platform-Wide Audit Ledger</h2>
+                    <h2 class="text-base font-bold text-[#121826]">Transaction Ledger</h2>
                 </div>
-                <p class="text-xs text-slate-500 mt-0.5">Real-time immutable ledger stream of deposits, sales commissions, credit purchases, and deductions.</p>
+                <p class="text-xs text-slate-500 mt-0.5">History of deposits, sales commissions, credit purchases, and deductions.</p>
             </div>
 
             <!-- Filter / Search Form -->

@@ -1,8 +1,8 @@
 @extends('layouts.admin')
 
-@section('title', 'Admin Executive Command Center - Noksha')
+@section('title', 'Overview - Noksha Admin')
 @section('page_title', 'Overview')
-@section('page_heading', 'Executive Command Center')
+@section('page_heading', 'Overview')
 
 @section('content')
 <!-- Chart.js -->
@@ -125,7 +125,7 @@
                     </div>
                     <div>
                         <h3 class="font-bold text-sm text-[#121826]">Resource Moderation Queue</h3>
-                        <p class="text-xs text-slate-500">Latest assets pending Super Admin moderation</p>
+                        <p class="text-xs text-slate-500">Latest assets pending admin review</p>
                     </div>
                 </div>
                 <a href="{{ route('admin.resources.index') }}" class="text-xs font-bold text-[#20165c] hover:text-[#f47402] hover:underline flex items-center gap-1">
@@ -311,7 +311,7 @@
                 </div>
                 <div>
                     <h3 class="font-bold text-sm text-[#121826]">Recent User Registrations</h3>
-                    <p class="text-xs text-slate-500">Inspect newly onboarded accounts and toggle access status</p>
+                    <p class="text-xs text-slate-500">Recently registered accounts and account status</p>
                 </div>
             </div>
             <a href="{{ route('admin.users.index') }}" class="text-xs font-bold text-[#20165c] hover:text-[#f47402] hover:underline flex items-center gap-1">

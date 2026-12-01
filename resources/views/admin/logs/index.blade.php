@@ -1,8 +1,8 @@
 @extends('layouts.admin')
 
-@section('title', 'Live System Logs & Diagnostics - Noksha Admin HQ')
+@section('title', 'System Logs - Noksha Admin')
 @section('page_title', 'System Logs')
-@section('page_heading', 'Live Application Logs & Engine Diagnostics')
+@section('page_heading', 'System Logs')
 
 @section('content')
 <div class="space-y-6">
@@ -14,7 +14,7 @@
             <strong class="text-xs text-[#121826] font-mono font-bold">{{ $systemInfo['php_version'] }}</strong>
         </div>
         <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
-            <span class="text-[10px] text-slate-400 block uppercase font-bold">Laravel Engine</span>
+            <span class="text-[10px] text-slate-400 block uppercase font-bold">Laravel Version</span>
             <strong class="text-xs text-[#20165c] font-mono font-bold">v{{ $systemInfo['laravel_version'] }}</strong>
         </div>
         <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">

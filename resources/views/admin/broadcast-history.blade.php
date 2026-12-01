@@ -1,6 +1,8 @@
 @extends('layouts.admin')
 
-@section('title', 'Broadcast History — Admin')
+@section('title', 'Broadcast History - Noksha Admin')
+@section('page_title', 'Broadcast History')
+@section('page_heading', 'Broadcast History')
 
 @section('content')
 <div class="p-6 max-w-4xl mx-auto">
