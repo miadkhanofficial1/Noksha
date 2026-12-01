@@ -224,8 +224,8 @@
                 <!-- Large Product Preview Gallery -->
                 @php
     $galleryImages = isset($resource) ? $resource->gallery_image_urls : [];
-    $hasCover = count($galleryImages) > 0;
-    $coverUrl = $hasCover ? $galleryImages[0] : (isset($resource) ? $resource->cover_url : asset('images/logo.png'));
+    $resolvedThumb = isset($resource) ? $resource->resolved_thumbnail_url : null;
+    $coverUrl = $resolvedThumb ?? ($galleryImages[0] ?? null);
 
     // Filter out dummy/test strings (e.g. dlknfonsdof, asdf, etc.)
     $rawDesc = trim($resource->description ?? '');
@@ -261,33 +261,18 @@
                 <!-- Full-Resolution Product Preview Showcase Stage -->
                 <div class="mb-3 p-3 sm:p-4 bg-white rounded-2xl border border-slate-200/80 relative shadow-xs">
                     <div id="mainPreviewDisplay" class="resource-preview-box position-relative overflow-hidden d-flex align-items-center justify-content-center w-100 rounded-xl bg-slate-50/40">
-                        @if($hasCover)
-                            <img src="{{ $coverUrl }}" 
+                        @if(!empty($coverUrl))
+                            <img src="{{ $coverUrl }}"
                                  id="resourceMainCoverImg"
-                                 class="w-full max-h-[540px] object-contain rounded-xl mx-auto block transition-all duration-300" 
                                  alt="{{ $resource->title }}"
-                                 onerror="this.onerror=null; this.classList.add('d-none'); document.getElementById('previewVectorFallback').classList.remove('d-none');">
+                                 class="w-full max-h-[540px] object-contain rounded-xl mx-auto block transition-all duration-300">
+                        @else
+                            <div class="w-full py-16 px-6 flex flex-col items-center justify-center text-center bg-slate-50 rounded-xl border border-dashed border-slate-200">
+                                <i class="bi bi-image text-4xl text-slate-300 mb-2"></i>
+                                <p class="text-sm font-semibold text-slate-600 mb-0">{{ isset($resource) ? $resource->title : 'Digital Asset Showcase' }}</p>
+                                <span class="text-xs text-slate-400 mt-1">Preview image unavailable</span>
+                            </div>
                         @endif
-
-                        <!-- Graceful Vector Showcase Fallback (Only shown when no cover image exists or image fails to load) -->
-                        <div id="previewVectorFallback" class="{{ $hasCover ? 'd-none' : '' }} w-100 p-5 d-flex flex-column align-items-center justify-content-center text-center bg-gradient-to-br from-purple-50/60 via-slate-50 to-amber-50/40 rounded-xl" style="min-height: 300px;">
-                            <div class="rounded-2xl p-3 bg-white border border-purple-100 shadow-sm mb-2 text-[#20165c]">
-                                <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                                    <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
-                                    <line x1="8" y1="21" x2="16" y2="21"></line>
-                                    <line x1="12" y1="17" x2="12" y2="21"></line>
-                                </svg>
-                            </div>
-                            <h5 class="fw-bold text-[#121826] mb-1">{{ isset($resource) ? $resource->title : 'Digital Asset Showcase' }}</h5>
-                            <div class="d-flex align-items-center gap-2 mt-1">
-                                <span class="badge bg-purple-50 text-[#20165c] border border-purple-200 px-3 py-1 rounded-pill extra-small font-mono fw-bold">
-                                    {{ $sourceFormatLabel }}
-                                </span>
-                                <span class="badge bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-pill extra-small font-mono fw-bold">
-                                    VERIFIED ASSET
-                                </span>
-                            </div>
-                        </div>
                     </div>
 
                     <!-- Top Floating Corner Badges (Editor's Choice & High-Contrast Pricing Tier) -->
@@ -842,14 +827,13 @@
             @if(isset($relatedResources) && $relatedResources->count() > 0)
                 @foreach($relatedResources as $rel)
                     @php
-                        $relHasCover = !empty($rel->gallery_image_urls);
-                        $relCover = $relHasCover ? $rel->cover_url : null;
+                        $relCover = $rel->resolved_thumbnail_url;
                     @endphp
                     <div class="col-12 col-md-6 col-lg-4">
                         <div class="card h-100 bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition duration-200 flex flex-col justify-between">
                             <div class="position-relative overflow-hidden bg-slate-50 border-bottom border-slate-100" style="height: 180px;">
                                 @if($relCover)
-                                    <img src="{{ $relCover }}" class="w-100 h-100 object-fit-cover" alt="{{ $rel->title }}" onerror="this.onerror=null; this.src='{{ asset('images/logo.png') }}';">
+                                    <img src="{{ $relCover }}" class="w-100 h-100 object-fit-cover" alt="{{ $rel->title }}">
                                 @else
                                     <div class="w-100 h-100 card-grad-2 p-4 d-flex align-items-center justify-content-center text-white">
                                         <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="opacity-90">
@@ -896,11 +880,9 @@
 <script>
 function switchMainPreview(imgUrl, btn) {
     const mainImg = document.getElementById('resourceMainCoverImg');
-    const fallback = document.getElementById('previewVectorFallback');
     if (mainImg) {
         mainImg.src = imgUrl;
         mainImg.classList.remove('d-none');
-        if (fallback) fallback.classList.add('d-none');
     }
     document.querySelectorAll('.gallery-thumb-btn').forEach(b => {
         b.classList.remove('border-[#20165c]', 'shadow-xs');

@@ -179,11 +179,17 @@
                     <!-- Thumbnail Container (Natural Aspect Ratio, No Cropping) -->
                     <div class="relative w-full overflow-hidden bg-slate-50 block">
                         <a href="{{ route('templates.show', $template->id) }}" class="block w-full">
-                            <img src="{{ $template->thumbnail_url }}" 
-                                 alt="{{ $template->title }}" 
-                                 class="w-full h-auto block object-contain group-hover:scale-[1.03] transition-transform duration-500"
-                                 loading="lazy"
-                                 onerror="this.src='{{ asset('images/logo.png') }}'">
+                            @if($template->resolved_thumbnail_url)
+                                <img src="{{ $template->resolved_thumbnail_url }}" 
+                                     alt="{{ $template->title }}" 
+                                     class="w-full h-auto block object-contain group-hover:scale-[1.03] transition-transform duration-500"
+                                     loading="lazy">
+                            @else
+                                <div class="w-full aspect-[4/3] flex flex-col items-center justify-center bg-slate-100 text-slate-400 p-6">
+                                    <i class="bi bi-file-earmark-image text-3xl text-[#20165c]/40 mb-1"></i>
+                                    <span class="text-[11px] font-medium text-slate-500">Preview Unavailable</span>
+                                </div>
+                            @endif
                         </a>
 
                         <!-- Top-Left Badge: Category Pill in Dark Translucent Glass -->

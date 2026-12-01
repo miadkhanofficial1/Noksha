@@ -739,7 +739,7 @@
                             <div class="rounded-3 p-3 mb-3 border border-slate-200 bg-slate-50 hero-canvas-workspace">
                                 <div class="d-flex align-items-center gap-3 mb-3">
                                     @if($heroShowcase->preview_image)
-                                        <img src="{{ $heroShowcase->thumbnail_url }}" alt="{{ $heroShowcase->title }}" class="rounded-3 shadow-sm object-fit-cover" style="width: 52px; height: 52px;">
+                                        <img src="{{ $heroShowcase->resolved_thumbnail_url ?? $heroShowcase->thumbnail_url }}" alt="{{ $heroShowcase->title }}" class="rounded-3 shadow-sm object-fit-cover" style="width: 52px; height: 52px;">
                                     @else
                                         <div class="p-3 bg-white text-[#20165c] rounded-3 shadow-sm d-flex align-items-center justify-content-center hero-tool-icon" style="width: 52px; height: 52px;">
                                             <i class="bi bi-layers-fill fs-3"></i>
@@ -935,19 +935,15 @@
                         <!-- Thumbnail Container (Natural Aspect Ratio, No Cropping) -->
                         <div class="relative w-full overflow-hidden bg-slate-50 block">
                             <a href="{{ route('resource.show', $resource->slug ?? $resource->id) }}" class="block w-full">
-                                @if($resource->preview_image || $resource->thumbnail_url)
-                                    <img src="{{ $resource->thumbnail_url }}" 
+                                @if($resource->resolved_thumbnail_url)
+                                    <img src="{{ $resource->resolved_thumbnail_url }}" 
                                          alt="{{ $resource->title }}" 
                                          class="w-full h-auto block object-contain group-hover:scale-[1.03] transition-transform duration-500" 
-                                         loading="lazy" 
-                                         onerror="this.src='{{ asset('images/logo.png') }}'">
+                                         loading="lazy">
                                 @else
-                                    <div class="w-full py-16 px-4 bg-gradient-to-br from-[#20165c]/10 to-purple-50 flex items-center justify-center text-[#20165c]/60 group-hover:scale-[1.03] transition-transform duration-500">
-                                        <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                                            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
-                                            <line x1="8" y1="21" x2="16" y2="21"></line>
-                                            <line x1="12" y1="17" x2="12" y2="21"></line>
-                                        </svg>
+                                    <div class="w-full aspect-[4/3] bg-slate-100 flex flex-col items-center justify-center text-slate-400 p-6 group-hover:scale-[1.03] transition-transform duration-500">
+                                        <i class="bi bi-file-earmark-image text-3xl text-[#20165c]/40 mb-1"></i>
+                                        <span class="text-[11px] font-medium text-slate-500">Preview Unavailable</span>
                                     </div>
                                 @endif
                             </a>
@@ -1159,7 +1155,7 @@
                         <div class="card h-100 template-card-figma border border-slate-200 shadow-sm bg-white">
                             <div class="template-preview-area p-0 position-relative overflow-hidden bg-slate-50 border-bottom border-slate-100" style="height: 220px;">
                                 @if($trending->preview_image)
-                                    <img src="{{ $trending->thumbnail_url }}" class="w-100 h-100 object-fit-cover" alt="{{ $trending->title }}">
+                                    <img src="{{ $trending->resolved_thumbnail_url ?? $trending->thumbnail_url }}" class="w-100 h-100 object-fit-cover" alt="{{ $trending->title }}">
                                 @else
                                     <div class="w-100 h-100 {{ $tGrad }} p-4 d-flex align-items-center justify-content-center text-white">
                                         <i class="bi bi-fire fs-1 opacity-75"></i>

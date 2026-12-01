@@ -125,7 +125,7 @@
                                         <div class="relative w-full h-full bg-slate-200 overflow-hidden">
                                             @if($tmpl->preview_image)
                                                 <a href="{{ route('resource.show', $tmpl->slug ?? $tmpl->id) }}" class="block w-full h-full" title="{{ $tmpl->title }}">
-                                                    <img src="{{ $tmpl->thumbnail_url }}" class="w-full h-full object-cover transition-opacity duration-200 hover:opacity-90" alt="{{ $tmpl->title }}">
+                                                    <img src="{{ $tmpl->resolved_thumbnail_url ?? $tmpl->thumbnail_url }}" class="w-full h-full object-cover transition-opacity duration-200 hover:opacity-90" alt="{{ $tmpl->title }}">
                                                 </a>
                                             @else
                                                 <div class="w-full h-full bg-gradient-to-br from-[#20165c]/10 to-purple-200 flex items-center justify-center text-[#20165c]">

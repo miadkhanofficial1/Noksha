@@ -127,21 +127,64 @@ class Resource extends Model
     }
 
     /**
+     * Unified, column-resilient resolved thumbnail URL accessor.
+     * Checks thumbnail, thumbnail_path, cover_image, preview_image, image,
+     * preview_images[0], and image-based deliverable paths (file_path / source_file_path).
+     */
+    public function getResolvedThumbnailUrlAttribute(): ?string
+    {
+        $candidates = [
+            $this->attributes['thumbnail'] ?? null,
+            $this->attributes['thumbnail_path'] ?? null,
+            $this->attributes['cover_image'] ?? null,
+            $this->attributes['preview_image'] ?? null,
+            $this->attributes['image'] ?? null,
+        ];
+
+        foreach ($candidates as $candidate) {
+            $resolved = static::resolveAssetImageUrl(is_string($candidate) ? $candidate : null);
+            if ($resolved !== null) {
+                return $resolved;
+            }
+        }
+
+        $rawPreviews = $this->preview_images;
+        if (is_string($rawPreviews)) {
+            $rawPreviews = json_decode($rawPreviews, true);
+        }
+        if (is_array($rawPreviews)) {
+            foreach ($rawPreviews as $slide) {
+                $resolved = static::resolveAssetImageUrl(is_string($slide) ? $slide : null);
+                if ($resolved !== null) {
+                    return $resolved;
+                }
+            }
+        }
+
+        // Fallback: if the uploaded deliverable itself is a web image (.jpg, .jpeg, .png, .webp)
+        $imageExtensions = ['jpg', 'jpeg', 'png', 'webp', 'jfif', 'gif'];
+        foreach (['file_path', 'source_file_path'] as $fileCol) {
+            $deliverablePath = $this->attributes[$fileCol] ?? null;
+            if (!empty($deliverablePath) && is_string($deliverablePath)) {
+                $ext = strtolower(pathinfo($deliverablePath, PATHINFO_EXTENSION));
+                if (in_array($ext, $imageExtensions, true)) {
+                    $resolved = static::resolveAssetImageUrl($deliverablePath);
+                    if ($resolved !== null) {
+                        return $resolved;
+                    }
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Unified primary cover image URL accessor.
      */
     public function getCoverUrlAttribute(): string
     {
-        $rawPath = $this->attributes['preview_image']
-            ?? $this->attributes['thumbnail']
-            ?? $this->attributes['cover_image']
-            ?? $this->attributes['image']
-            ?? null;
-
-        if (empty($rawPath) && !empty($this->preview_images) && is_array($this->preview_images)) {
-            $rawPath = collect($this->preview_images)->first(fn ($img) => !empty($img));
-        }
-
-        return static::resolveAssetImageUrl($rawPath) ?? asset('images/logo.png');
+        return $this->resolved_thumbnail_url ?? asset('images/logo.png');
     }
 
     /**
@@ -149,7 +192,7 @@ class Resource extends Model
      */
     public function getThumbnailUrlAttribute(): string
     {
-        return $this->cover_url;
+        return $this->resolved_thumbnail_url ?? asset('images/logo.png');
     }
 
     /**
@@ -161,17 +204,9 @@ class Resource extends Model
     {
         $urls = [];
 
-        $primaryRaw = $this->attributes['preview_image']
-            ?? $this->attributes['thumbnail']
-            ?? $this->attributes['cover_image']
-            ?? $this->attributes['image']
-            ?? null;
-
-        if (!empty($primaryRaw)) {
-            $primaryUrl = static::resolveAssetImageUrl($primaryRaw);
-            if ($primaryUrl) {
-                $urls[] = $primaryUrl;
-            }
+        $primaryUrl = $this->resolved_thumbnail_url;
+        if ($primaryUrl !== null) {
+            $urls[] = $primaryUrl;
         }
 
         $rawPreviews = $this->preview_images;

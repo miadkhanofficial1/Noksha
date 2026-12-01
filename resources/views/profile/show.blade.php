@@ -589,22 +589,22 @@
                         @foreach($assets as $asset)
                             @php
                                 $catName = $asset->category->name ?? 'Graphics';
-                                $hasUploadedCover = !empty($asset->gallery_image_urls);
+                                $resolvedThumb = $asset->resolved_thumbnail_url;
                             @endphp
                             <div class="break-inside-avoid mb-5 inline-block w-full bg-white rounded-2xl border border-slate-200/80 overflow-hidden hover:shadow-xl hover:shadow-[#20165c]/10 transition-all duration-300 group">
                                 <div class="relative w-full overflow-hidden bg-slate-50 block">
                                     <a href="{{ route('resource.show', $asset->slug) }}" class="block w-full text-decoration-none">
-                                        @if($hasUploadedCover)
-                                            <img src="{{ $asset->cover_url }}"
+                                        @if($resolvedThumb)
+                                            <img src="{{ $resolvedThumb }}"
                                                  alt="{{ $asset->title }}"
                                                  class="w-full h-auto block object-contain group-hover:scale-[1.03] transition-transform duration-500"
-                                                 loading="lazy"
-                                                 onerror="this.onerror=null; this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');">
+                                                 loading="lazy">
+                                        @else
+                                            <div class="w-full aspect-[4/3] flex flex-col items-center justify-center bg-slate-100 text-slate-400 p-6">
+                                                <i class="bi bi-file-earmark-image text-3xl text-[#20165c]/50 mb-1"></i>
+                                                <span class="text-[11px] font-medium text-slate-500">Preview Unavailable</span>
+                                            </div>
                                         @endif
-                                        <div class="{{ $hasUploadedCover ? 'hidden ' : '' }}w-full aspect-[4/3] flex flex-col items-center justify-center bg-slate-100 text-slate-400 p-6">
-                                            <i class="bi bi-file-earmark-image text-3xl text-[#20165c]/50 mb-1"></i>
-                                            <span class="text-[11px] font-medium text-slate-500">Preview Unavailable</span>
-                                        </div>
                                     </a>
 
                                     <!-- Category Pill (Top-Left) -->
