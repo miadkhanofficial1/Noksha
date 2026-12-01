@@ -22,10 +22,10 @@
     }
 
     .resource-preview-box {
-        min-height: 420px;
+        min-height: 300px;
         position: relative;
         overflow: hidden;
-        background: #f8fafc;
+        background: #ffffff;
         transition: all 0.3s ease;
     }
 
@@ -147,71 +147,66 @@
     .card-grad-4 { background: linear-gradient(135deg, #F59E0B 0%, #EF4444 100%); }
 </style>
 
-<!-- HEADER & BREADCRUMB SECTION -->
-<section class="resource-details-hero py-4 py-lg-5 border-bottom border-light-subtle">
+<!-- ULTRA-COMPACT HEADER & BREADCRUMB SECTION -->
+<section class="py-3.5 border-b border-slate-200/80 bg-white">
     <div class="container">
-        <!-- Breadcrumb Navigation -->
-        <nav aria-label="breadcrumb" class="mb-3">
-            <ol class="breadcrumb small fw-semibold text-muted mb-0">
-                <li class="breadcrumb-item"><a href="{{ route('home') }}" class="text-decoration-none text-primary"><i class="bi bi-house-door me-1"></i>Home</a></li>
-                <li class="breadcrumb-item"><a href="{{ route('home') }}#templates" class="text-decoration-none text-primary">{{ isset($resource) && $resource->category ? $resource->category->name : 'Templates' }}</a></li>
-                <li class="breadcrumb-item active text-dark" aria-current="page">{{ isset($resource) ? $resource->title : 'Digital Asset' }}</li>
+        <!-- Tiny Breadcrumb Navigation -->
+        <nav aria-label="breadcrumb" class="mb-1">
+            <ol class="flex items-center flex-wrap gap-1.5 text-xs text-slate-400 mb-0 p-0 list-none">
+                <li><a href="{{ route('home') }}" class="text-decoration-none text-slate-400 hover:text-[#20165c]">Home</a></li>
+                <li><span>/</span></li>
+                <li><a href="{{ route('resources.index') }}" class="text-decoration-none text-slate-400 hover:text-[#20165c]">{{ isset($resource) && $resource->category ? $resource->category->name : 'Graphics' }}</a></li>
+                <li><span>/</span></li>
+                <li class="text-slate-600 font-medium truncate max-w-[260px]" aria-current="page">{{ isset($resource) ? $resource->title : 'Digital Asset' }}</li>
             </ol>
         </nav>
 
-        <!-- Product Header Bar -->
-        <div class="row align-items-center g-3">
-            <div class="col-lg-8">
-                <div class="d-flex align-items-center gap-2 mb-2">
-                    <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 rounded-pill px-3 py-1.5 fw-bold small">
-                        <i class="bi bi-grid-fill me-1"></i> {{ isset($resource) && $resource->category ? $resource->category->name : 'Design Asset' }}
-                    </span>
-                    <span class="badge bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-pill px-3 py-1.5 fw-bold small">
-                        <i class="bi bi-patch-check-fill me-1 text-emerald-600"></i> Verified Marketplace Asset
-                    </span>
-                    @if(isset($resource) && $resource->owner)
-                        <span class="text-secondary small ms-1 d-inline-flex align-items-center gap-1">
-                            by <a href="{{ route('user.profile', $resource->owner->username ?? $resource->owner->id) }}" class="text-dark fw-bold text-decoration-none hover-primary">{{ $resource->owner->name }}</a>
-                            @if($resource->owner->isKycVerified())
-                                <span class="badge rounded-pill px-2 py-0.5 extra-small fw-bold text-emerald-700 bg-emerald-50 border border-emerald-300 shadow-sm" style="box-shadow: 0 0 8px rgba(16, 185, 129, 0.25);" title="Verified Creator">
-                                    <i class="bi bi-patch-check-fill text-emerald-500"></i> Verified
-                                </span>
-                            @endif
-                        </span>
-                    @endif
-                </div>
-                <h1 class="display-5 fw-extrabold text-dark mb-2">
+        <!-- Single-Row Compact Title, Meta & Slim Inline Stats Pill -->
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+            <div class="flex flex-wrap items-center gap-2.5 min-w-0">
+                <h1 class="text-xl sm:text-2xl font-bold text-[#20165c] leading-tight mb-0">
                     {{ isset($resource) ? $resource->title : 'Digital Asset' }}
                 </h1>
-                <p class="fs-6 text-secondary mb-0">
-                    {{ isset($resource) ? Str::limit($cleanDesc ?? $resource->description, 180) : 'High quality design asset for modern creative projects.' }}
-                </p>
+
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-purple-50 text-[#20165c] border border-purple-200/80">
+                    {{ isset($resource) && $resource->category ? $resource->category->name : 'Graphics' }}
+                </span>
+
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 inline-flex items-center gap-1">
+                    <i class="bi bi-patch-check-fill text-emerald-600"></i>
+                    <span>Verified</span>
+                </span>
+
+                @if(isset($resource) && $resource->owner)
+                    <span class="text-xs text-slate-500 inline-flex items-center gap-1">
+                        <span>by</span>
+                        <a href="{{ route('user.profile', $resource->owner->username ?? $resource->owner->id) }}" class="text-[#121826] font-semibold text-decoration-none hover:text-[#20165c]">
+                            {{ $resource->owner->name }}
+                        </a>
+                        @if($resource->owner->isKycVerified())
+                            <i class="bi bi-patch-check-fill text-emerald-500 text-[11px]" title="Verified Creator"></i>
+                        @endif
+                    </span>
+                @endif
             </div>
-            
-            <div class="col-lg-4 text-lg-end">
-                <div class="d-inline-flex flex-wrap gap-3 p-3 bg-white rounded-4 border shadow-sm align-items-center justify-content-center">
-                    <div class="text-center">
-                        <div class="fw-extrabold text-dark fs-5 mb-0">
-                            @if(($totalReviews ?? 0) > 0)
-                                <i class="bi bi-star-fill text-warning me-1"></i>{{ number_format($avgRating, 1) }}
-                            @else
-                                <i class="bi bi-star text-muted me-1"></i>0.0
-                            @endif
-                        </div>
-                        <div class="extra-small text-muted fw-semibold">
-                            {{ ($totalReviews ?? 0) > 0 ? $totalReviews . ' ' . Str::plural('Review', $totalReviews) : 'No ratings yet' }}
-                        </div>
-                    </div>
-                    <div class="vr opacity-20"></div>
-                    <div class="text-center">
-                        <div class="fw-extrabold text-dark fs-5 mb-0"><i class="bi bi-download text-primary me-1"></i>{{ isset($resource) ? number_format($resource->downloads) : '5.2k' }}</div>
-                        <div class="extra-small text-muted fw-semibold">Downloads</div>
-                    </div>
-                    <div class="vr opacity-20"></div>
-                    <div class="text-center">
-                        <div class="fw-extrabold text-dark fs-5 mb-0"><i class="bi bi-eye text-info me-1"></i>{{ isset($resource) ? number_format($resource->views) : '18.4k' }}</div>
-                        <div class="extra-small text-muted fw-semibold">Views</div>
-                    </div>
+
+            <!-- Slim Inline Stats Pill -->
+            <div class="shrink-0">
+                <div class="px-3.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50/70 inline-flex items-center gap-4 text-xs text-slate-600">
+                    <span class="inline-flex items-center gap-1 font-semibold text-[#121826]">
+                        <i class="bi bi-star-fill text-amber-500"></i>
+                        <span>{{ ($totalReviews ?? 0) > 0 ? number_format($avgRating, 1) : '0.0' }}</span>
+                    </span>
+                    <span class="text-slate-300">|</span>
+                    <span class="inline-flex items-center gap-1">
+                        <i class="bi bi-arrow-down text-[#20165c]"></i>
+                        <span><strong class="text-[#121826]">{{ isset($resource) ? number_format($resource->downloads) : '0' }}</strong> Downloads</span>
+                    </span>
+                    <span class="text-slate-300">|</span>
+                    <span class="inline-flex items-center gap-1">
+                        <i class="bi bi-eye text-[#20165c]"></i>
+                        <span><strong class="text-[#121826]">{{ isset($resource) ? number_format($resource->views) : '0' }}</strong> Views</span>
+                    </span>
                 </div>
             </div>
         </div>
@@ -219,7 +214,7 @@
 </section>
 
 <!-- MAIN PRODUCT DETAILS CONTENT SECTION -->
-<section class="py-5 bg-white">
+<section class="py-4 bg-white">
     <div class="container">
         <div class="row g-4 g-lg-5">
             
@@ -264,18 +259,18 @@
 @endphp
 
                 <!-- Full-Resolution Product Preview Showcase Stage -->
-                <div class="resource-preview-main mb-3 bg-slate-50 border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
-                    <div id="mainPreviewDisplay" class="resource-preview-box p-3 sm:p-4 position-relative overflow-hidden bg-slate-50 d-flex align-items-center justify-content-center w-100" style="min-height: 320px;">
+                <div class="mb-3 p-3 sm:p-4 bg-white rounded-2xl border border-slate-200/80 relative shadow-xs">
+                    <div id="mainPreviewDisplay" class="resource-preview-box position-relative overflow-hidden d-flex align-items-center justify-content-center w-100 rounded-xl bg-slate-50/40">
                         @if($hasCover)
                             <img src="{{ $coverUrl }}" 
                                  id="resourceMainCoverImg"
-                                 class="w-full max-h-[560px] object-contain rounded-xl mx-auto block transition-all duration-300" 
+                                 class="w-full max-h-[540px] object-contain rounded-xl mx-auto block transition-all duration-300" 
                                  alt="{{ $resource->title }}"
                                  onerror="this.onerror=null; this.classList.add('d-none'); document.getElementById('previewVectorFallback').classList.remove('d-none');">
                         @endif
 
                         <!-- Graceful Vector Showcase Fallback (Only shown when no cover image exists or image fails to load) -->
-                        <div id="previewVectorFallback" class="{{ $hasCover ? 'd-none' : '' }} w-100 p-5 d-flex flex-column align-items-center justify-content-center text-center bg-gradient-to-br from-purple-50/60 via-slate-50 to-amber-50/40 rounded-xl" style="min-height: 320px;">
+                        <div id="previewVectorFallback" class="{{ $hasCover ? 'd-none' : '' }} w-100 p-5 d-flex flex-column align-items-center justify-content-center text-center bg-gradient-to-br from-purple-50/60 via-slate-50 to-amber-50/40 rounded-xl" style="min-height: 300px;">
                             <div class="rounded-2xl p-3 bg-white border border-purple-100 shadow-sm mb-2 text-[#20165c]">
                                 <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                                     <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
@@ -293,31 +288,34 @@
                                 </span>
                             </div>
                         </div>
-
-                        <!-- Top Floating Badges (Editor's Choice & Pricing Tier) -->
-                        <span class="position-absolute top-0 start-0 m-3 badge bg-white/95 backdrop-blur-md text-[#121826] border border-slate-200 rounded-pill shadow-xs px-3.5 py-1.5 fw-bold small z-10">
-                            <i class="bi bi-award-fill text-[#20165c] me-1"></i> Editor's Choice
-                        </span>
-
-                        @if(isset($resource) && $resource->price > 0 && ($resource->is_paid ?? true))
-                            <span class="position-absolute top-0 end-0 m-3 bg-gradient-to-r from-[#f47402] to-amber-500 text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-sm z-10">
-                                PREMIUM
-                            </span>
-                        @else
-                            <span class="position-absolute top-0 end-0 m-3 bg-[#10b981] text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-sm z-10">
-                                FREE
-                            </span>
-                        @endif
                     </div>
+
+                    <!-- Top Floating Corner Badges (Editor's Choice & High-Contrast Pricing Tier) -->
+                    <span class="position-absolute top-0 start-0 m-4 px-3 py-1 rounded-full bg-white/95 backdrop-blur-md text-[#20165c] border border-slate-200 shadow-sm text-[11px] font-bold inline-flex items-center gap-1 z-10">
+                        <i class="bi bi-award-fill text-[#20165c]"></i>
+                        <span>Editor's Choice</span>
+                    </span>
+
+                    @if(isset($resource) && $resource->price > 0 && ($resource->is_paid ?? true))
+                        <span class="position-absolute top-0 end-0 m-4 bg-gradient-to-r from-[#f47402] to-amber-500 text-white text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full shadow-sm z-10"
+                              style="background: linear-gradient(90deg, #f47402 0%, #f59e0b 100%); color: #ffffff;">
+                            PREMIUM
+                        </span>
+                    @else
+                        <span class="position-absolute top-0 end-0 m-4 bg-[#10b981] text-white text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full shadow-sm z-10"
+                              style="background-color: #10b981; color: #ffffff;">
+                            FREE
+                        </span>
+                    @endif
                 </div>
 
                 <!-- Multi-image Preview Gallery Thumbnails (Up to 5 slides) -->
                 @if(count($galleryImages) > 1)
-                    <div class="d-flex align-items-center gap-2.5 mb-4 overflow-x-auto pb-1" id="previewGalleryStrip">
+                    <div class="flex items-center gap-2.5 mb-4 overflow-x-auto pb-1" id="previewGalleryStrip">
                         @foreach($galleryImages as $idx => $thumbUrl)
                             <button type="button" 
                                     onclick="switchMainPreview('{{ $thumbUrl }}', this)" 
-                                    class="gallery-thumb-btn p-1 rounded-xl border-2 transition-all cursor-pointer flex-shrink-0 bg-white {{ $idx === 0 ? 'border-[#20165c] shadow-xs' : 'border-slate-200 hover:border-purple-300 opacity-75 hover:opacity-100' }}" 
+                                    class="gallery-thumb-btn p-1 rounded-xl border-2 transition-all cursor-pointer shrink-0 bg-white {{ $idx === 0 ? 'border-[#20165c] shadow-xs' : 'border-slate-200 hover:border-purple-300 opacity-75 hover:opacity-100' }}" 
                                     style="width: 84px; height: 58px;"
                                     title="View Slide {{ $idx + 1 }}">
                                 <img src="{{ $thumbUrl }}" class="w-100 h-100 rounded-lg object-cover" alt="Preview Slide {{ $idx + 1 }}">
