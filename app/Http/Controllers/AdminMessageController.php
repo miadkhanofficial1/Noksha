@@ -35,23 +35,23 @@ class AdminMessageController extends Controller
 
         $status = $request->input('status', 'all');
         $subject = $request->input('subject', 'all');
-        $search = trim($request->input('q', ''));
+        $search = trim((string) ($request->filled('search') ? $request->input('search') : $request->input('q', '')));
 
         // Query Builder
         $query = ContactMessage::query();
 
         // 1. Status Filter
-        if (in_array($status, ['unread', 'read', 'replied', 'archived'])) {
+        if ($request->filled('status') && $status !== 'all' && in_array($status, ['unread', 'read', 'replied', 'archived'])) {
             $query->where('status', $status);
         }
 
         // 2. Subject Filter
-        if ($subject && $subject !== 'all') {
+        if ($request->filled('subject') && $subject !== 'all') {
             $query->where('subject', $subject);
         }
 
         // 3. Keyword Search Filter
-        if (!empty($search)) {
+        if ($search !== '') {
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
                   ->orWhere('email', 'like', "%{$search}%")
@@ -73,11 +73,26 @@ class AdminMessageController extends Controller
         $repliedCount = ContactMessage::where('status', 'replied')->count();
         $archivedCount = ContactMessage::where('status', 'archived')->count();
 
-        // Distinct subjects for filter dropdown
-        $subjects = ContactMessage::select('subject')
+        // Distinct subjects for filter dropdown merged with standard /contact categories
+        $standardSubjects = [
+            'General Inquiry',
+            'Account & KYC',
+            'Billing & Payouts',
+            'Bug Report',
+            'Creator Services & Customization',
+            'Design Contests & Escrow',
+            'Copyright & Intellectual Property',
+        ];
+        $dbSubjects = ContactMessage::select('subject')
             ->distinct()
             ->pluck('subject')
             ->filter()
+            ->values()
+            ->all();
+        $subjects = collect(array_merge($standardSubjects, $dbSubjects))
+            ->map(fn ($s) => trim((string) $s))
+            ->filter()
+            ->unique()
             ->values();
 
         return view('admin.messages.index', compact(

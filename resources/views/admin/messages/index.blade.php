@@ -114,7 +114,9 @@
                 @endif
 
                 <!-- Subject Dropdown -->
-                <select name="subject" onchange="this.form.submit()" class="px-3 py-2 rounded-xl text-xs bg-slate-50 border border-slate-200 text-[#121826] focus:bg-white focus:outline-none focus:border-[#20165c]">
+                <select name="subject"
+                        x-model="selectedSubject"
+                        class="px-3 py-2 rounded-xl text-xs bg-slate-50 border border-slate-200 text-[#121826] focus:bg-white focus:outline-none focus:border-[#20165c] cursor-pointer">
                     <option value="all" {{ $subject === 'all' ? 'selected' : '' }}>All Subjects</option>
                     @foreach($subjects as $subj)
                         <option value="{{ $subj }}" {{ $subject === $subj ? 'selected' : '' }}>{{ $subj }}</option>
@@ -123,20 +125,27 @@
 
                 <!-- Search Input -->
                 <div class="relative">
-                    <input type="text" name="q" value="{{ $search }}" placeholder="Search name, email, query..."
+                    <input type="text"
+                           name="search"
+                           value="{{ $search }}"
+                           x-model.debounce.150ms="searchQuery"
+                           placeholder="Search name, email, query..."
                            class="w-56 pl-8 pr-3 py-2 rounded-xl text-xs bg-slate-50 border border-slate-200 text-[#121826] placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#20165c]">
                     <i class="bi bi-search absolute left-2.5 top-2.5 text-slate-400 text-xs"></i>
                 </div>
 
-                <button type="submit" class="px-3.5 py-2 rounded-xl bg-[#20165c] hover:bg-[#181045] text-white text-xs font-bold transition shadow-sm">
+                <button type="submit" class="px-3.5 py-2 rounded-xl bg-[#20165c] hover:bg-[#181045] text-white text-xs font-bold transition shadow-sm cursor-pointer">
                     Filter
                 </button>
 
-                @if($search || $subject !== 'all' || $status !== 'all')
-                    <a href="{{ route('admin.messages.index') }}" class="p-2 text-slate-400 hover:text-slate-700 text-xs" title="Reset Filters">
-                        <i class="bi bi-arrow-counterclockwise"></i>
-                    </a>
-                @endif
+                <a href="{{ route('admin.messages.index') }}"
+                   x-show="hasActiveFilters()"
+                   @click.prevent="resetFilters()"
+                   @if(!($search || $subject !== 'all' || $status !== 'all')) style="display: none;" @endif
+                   class="p-2 text-slate-400 hover:text-slate-700 text-xs inline-flex items-center gap-1"
+                   title="Reset Filters">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                </a>
             </form>
 
         </div>
@@ -159,8 +168,13 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 font-sans">
-                    @forelse($messages as $msg)
-                        <tr id="msg-row-{{ $msg->id }}" class="hover:bg-slate-50/70 transition-colors {{ $msg->status === 'unread' ? 'bg-amber-50/20' : '' }}">
+                    @foreach($messages as $msg)
+                        <tr id="msg-row-{{ $msg->id }}"
+                            data-msg-row
+                            data-subject="{{ strtolower(trim($msg->subject ?? '')) }}"
+                            data-search="{{ strtolower(trim($msg->name . ' ' . $msg->email . ' ' . $msg->subject . ' ' . $msg->message)) }}"
+                            x-show="rowMatches($el)"
+                            class="hover:bg-slate-50/70 transition-colors {{ $msg->status === 'unread' ? 'bg-amber-50/20' : '' }}">
                             
                             <!-- Sender Column -->
                             <td class="px-5 py-3.5">
@@ -284,17 +298,23 @@
                             </td>
 
                         </tr>
-                    @empty
-                        <tr>
-                            <td colspan="6" class="px-5 py-12 text-center text-slate-500">
-                                <div class="w-12 h-12 rounded-2xl bg-purple-50 text-[#20165c] flex items-center justify-center mx-auto mb-3 text-xl">
-                                    <i class="bi bi-inbox"></i>
-                                </div>
-                                <h5 class="text-sm font-bold text-[#121826] mb-1">No Messages Found</h5>
-                                <p class="text-xs text-slate-500">There are no customer inquiries matching your filter criteria.</p>
-                            </td>
-                        </tr>
-                    @endforelse
+                    @endforeach
+
+                    <tr x-show="visibleRowCount === 0" @if($messages->isNotEmpty()) style="display: none;" @endif>
+                        <td colspan="6" class="px-5 py-12 text-center text-slate-500">
+                            <div class="w-12 h-12 rounded-2xl bg-purple-50 text-[#20165c] flex items-center justify-center mx-auto mb-3 text-xl">
+                                <i class="bi bi-inbox"></i>
+                            </div>
+                            <h5 class="text-sm font-bold text-[#121826] mb-1">No support messages matched your filter</h5>
+                            <p class="text-xs text-slate-500 mb-4">There are no customer inquiries matching your filter criteria.</p>
+                            <button type="button"
+                                    @click="resetFilters()"
+                                    class="px-4 py-2 rounded-xl bg-[#20165c] hover:bg-[#181045] text-white text-xs font-bold transition shadow-sm cursor-pointer inline-flex items-center gap-1.5">
+                                <i class="bi bi-arrow-counterclockwise"></i>
+                                <span>Reset Filters</span>
+                            </button>
+                        </td>
+                    </tr>
                 </tbody>
             </table>
         </div>
@@ -474,6 +494,52 @@
             selectedMessage: null,
             replyText: '',
             currentStatusFilter: new URLSearchParams(window.location.search).get('status') || @json($status ?? 'all'),
+            selectedSubject: @json($subject ?? 'all'),
+            searchQuery: @json($search ?? ''),
+            visibleRowCount: {{ $messages->count() }},
+            init() {
+                this.$watch('selectedSubject', () => this.recalculateVisibleRows());
+                this.$watch('searchQuery', () => this.recalculateVisibleRows());
+                this.$nextTick(() => this.recalculateVisibleRows());
+            },
+            rowMatches(el) {
+                const rowSubject = (el?.dataset?.subject || '').toLowerCase();
+                const rowSearch = (el?.dataset?.search || '').toLowerCase();
+                const targetSubject = (this.selectedSubject || 'all').trim().toLowerCase();
+                const query = (this.searchQuery || '').trim().toLowerCase();
+
+                const subjectMatch = targetSubject === 'all' || rowSubject === targetSubject;
+                const searchMatch = query === '' || rowSearch.includes(query);
+
+                return subjectMatch && searchMatch;
+            },
+            recalculateVisibleRows() {
+                this.$nextTick(() => {
+                    const rows = document.querySelectorAll('tr[data-msg-row]');
+                    let count = 0;
+                    rows.forEach((row) => {
+                        if (this.rowMatches(row)) {
+                            count++;
+                        }
+                    });
+                    this.visibleRowCount = count;
+                });
+            },
+            hasActiveFilters() {
+                return (this.selectedSubject && this.selectedSubject !== 'all')
+                    || (this.searchQuery && this.searchQuery.trim() !== '')
+                    || (this.currentStatusFilter && this.currentStatusFilter !== 'all');
+            },
+            resetFilters() {
+                this.selectedSubject = 'all';
+                this.searchQuery = '';
+                const params = new URLSearchParams(window.location.search);
+                if (params.has('subject') || params.has('search') || params.has('q') || (params.get('status') && params.get('status') !== 'all')) {
+                    window.location.href = @json(route('admin.messages.index'));
+                } else {
+                    this.recalculateVisibleRows();
+                }
+            },
             viewMessage(msg) {
                 this.openMessage(msg);
             },
