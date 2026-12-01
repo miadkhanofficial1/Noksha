@@ -18,7 +18,6 @@ class TemplateController extends Controller
         $categoryParam = trim($request->input('category', 'all'));
         $license = strtolower(trim($request->input('license', $request->input('price', 'all'))));
         $fileType = strtolower(trim($request->input('file_type', 'all')));
-        $color = strtolower(trim($request->input('color', 'all')));
         $sort = strtolower(trim($request->input('sort', 'newest')));
 
         $templatesQuery = Template::where('status', 'approved')
@@ -49,20 +48,20 @@ class TemplateController extends Controller
             }
         }
 
-        // 3. License Filter (All, Free, Premium)
+        // 3. License Filter (All, Free, Commercial / Premium)
         if ($license === 'free') {
             $templatesQuery->where(function ($q) {
                 $q->where('price', '<=', 0)
                   ->orWhere('is_paid', false);
             });
-        } elseif (in_array($license, ['premium', 'paid'])) {
+        } elseif (in_array($license, ['commercial', 'premium', 'paid'])) {
             $templatesQuery->where(function ($q) {
                 $q->where('price', '>', 0)
                   ->orWhere('is_paid', true);
             });
         }
 
-        // 4. File Type / Format Filter (.FIG, .PSD, .AI, .SVG, .EPS, .ZIP)
+        // 4. File Type / Format Filter (.FIG, .PSD, .AI, .SVG, .PNG)
         if (!empty($fileType) && $fileType !== 'all') {
             $cleanExt = ltrim($fileType, '.');
             $templatesQuery->where(function ($q) use ($cleanExt) {
@@ -74,26 +73,7 @@ class TemplateController extends Controller
             });
         }
 
-        // 5. Color Swatch Filter
-        if (!empty($color) && $color !== 'all') {
-            $colorKeywords = match($color) {
-                'purple', '20165c', '#20165c' => ['purple', 'violet', 'indigo', 'royal', '20165c'],
-                'tangerine', 'f47402', '#f47402' => ['tangerine', 'orange', 'amber', 'yellow', 'f47402'],
-                'emerald', '10b981', '#10b981' => ['emerald', 'green', 'mint', '10b981'],
-                'dark', '0f172a', '#0f172a' => ['dark', 'black', 'slate', 'gray', '0f172a'],
-                'white', 'ffffff', '#ffffff' => ['white', 'light', 'clean', 'minimal', 'ffffff'],
-                default => [$color]
-            };
-            $templatesQuery->where(function ($q) use ($colorKeywords) {
-                foreach ($colorKeywords as $kw) {
-                    $q->orWhere('tags', 'like', "%{$kw}%")
-                      ->orWhere('title', 'like', "%{$kw}%")
-                      ->orWhere('description', 'like', "%{$kw}%");
-                }
-            });
-        }
-
-        // 6. Sort
+        // 5. Sort
         if (in_array($sort, ['popular', 'downloads', 'most_downloaded'])) {
             $templatesQuery->orderByDesc('downloads');
         } elseif ($sort === 'price_low') {
@@ -119,7 +99,6 @@ class TemplateController extends Controller
             'queryStr',
             'license',
             'fileType',
-            'color',
             'sort'
         ));
     }

@@ -5,210 +5,150 @@
 @section('content')
 <div class="min-h-screen bg-[#ffffff] text-slate-800" 
      x-data="{ 
-         density: localStorage.getItem('noksha_grid_density') || 'compact', 
-         openDropdown: null 
+         density: localStorage.getItem('noksha_grid_density') || 'compact'
      }">
 
     <!-- ========================================================================= -->
-    <!-- 1. STICKY HORIZONTAL PILL FILTER & DISCOVERY STRIP (DIRECTLY BELOW NAVBAR) -->
+    <!-- 1. CLEAN SINGLE-ROW EXECUTIVE FILTER TOOLBAR (NO HORIZONTAL SCROLLBAR)   -->
     <!-- ========================================================================= -->
-    <section class="sticky top-16 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 py-3 shadow-xs">
-        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
-            
-            <!-- Left & Center: Horizontal Scrollable Filter Strip -->
-            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5 flex-1 min-w-0">
-                
-                <!-- Category Pills -->
-                @php
-                    $pillCategories = [
-                        'all' => 'All Templates',
-                        'ui-kits' => 'UI Kits',
-                        'graphics' => 'Graphics & Vectors',
-                        'mockups' => 'Mockups',
-                        'social-media' => 'Social Media',
-                        'illustrations' => 'Illustrations',
-                        'icons' => 'Icons',
-                    ];
-                @endphp
+    @php
+        $categoryOptions = [
+            'all' => 'Category: All Types',
+            'ui-kits' => 'UI Kits',
+            'graphics' => 'Graphics & Vectors',
+            'mockups' => 'Mockups',
+            'social-media' => 'Social Media',
+            'illustrations' => 'Illustrations',
+            'icons' => 'Icons',
+        ];
+        $licenseOptions = [
+            'all' => 'License: All Licenses',
+            'free' => 'Free',
+            'commercial' => 'Commercial',
+        ];
+        $formatOptions = [
+            'all' => 'Format: All Formats',
+            'fig' => 'FIG',
+            'psd' => 'PSD',
+            'ai' => 'AI',
+            'svg' => 'SVG',
+            'png' => 'PNG',
+        ];
+        $sortOptions = [
+            'newest' => 'Sort: Newest',
+            'popular' => 'Most Popular',
+            'price_low' => 'Price: Low to High',
+            'price_high' => 'Price: High to Low',
+        ];
+        $activeLicense = in_array($license, ['premium', 'paid']) ? 'commercial' : ($license ?: 'all');
+        $hasActiveFilters = (!empty($categoryParam) && $categoryParam !== 'all')
+            || (!empty($activeLicense) && $activeLicense !== 'all')
+            || (!empty($fileType) && $fileType !== 'all')
+            || (!empty($sort) && $sort !== 'newest')
+            || !empty($queryStr);
+    @endphp
 
-                @foreach($pillCategories as $slug => $label)
-                    @php
-                        $isActive = ($categoryParam === $slug) || ($slug === 'all' && (empty($categoryParam) || $categoryParam === 'all'));
-                    @endphp
-                    <a href="{{ route('templates.index', array_merge(request()->except(['category', 'page']), $slug === 'all' ? [] : ['category' => $slug])) }}"
-                       class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all shrink-0 {{ $isActive ? 'bg-[#20165c] text-white shadow-sm' : 'bg-slate-100 hover:bg-slate-200/80 text-slate-700 hover:text-[#20165c] border border-slate-200/60' }}">
-                        {{ $label }}
-                    </a>
-                @endforeach
+    <section class="sticky top-16 z-30 w-full bg-white border-b border-slate-200/80 py-3.5 px-4 sm:px-6 lg:px-8">
+        <form method="GET"
+              action="{{ route('templates.index') }}"
+              class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-3">
+            @if(!empty($queryStr))
+                <input type="hidden" name="q" value="{{ $queryStr }}">
+            @endif
 
-                <!-- Subtle Vertical Divider -->
-                <div class="h-4 w-px bg-slate-200 shrink-0 mx-1"></div>
-
-                <!-- License Filter Pill Dropdown -->
-                <div class="relative shrink-0" @click.away="if(openDropdown === 'license') openDropdown = null">
-                    @php
-                        $isLicenseActive = in_array($license, ['free', 'premium', 'paid']);
-                        $licenseLabel = match($license) {
-                            'free' => 'Free',
-                            'premium', 'paid' => 'Premium',
-                            default => 'All Licenses'
-                        };
-                    @endphp
-                    <button type="button" 
-                            @click="openDropdown = openDropdown === 'license' ? null : 'license'"
-                            class="px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 {{ $isLicenseActive ? 'bg-[#20165c] text-white shadow-sm' : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200/60' }}">
-                        <span>License: {{ $licenseLabel }}</span>
-                        <svg class="w-3.5 h-3.5 transition-transform" :class="openDropdown === 'license' ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-                    </button>
-                    <div x-show="openDropdown === 'license'" x-cloak x-transition.origin.top.left
-                         class="absolute left-0 mt-2 w-36 bg-white rounded-2xl shadow-xl border border-slate-200 py-1.5 z-40">
-                        <a href="{{ route('templates.index', array_merge(request()->except(['license', 'price', 'page']))) }}"
-                           class="block px-3.5 py-2 text-xs font-semibold hover:bg-slate-50 {{ $license === 'all' || empty($license) ? 'text-[#20165c] bg-purple-50/50' : 'text-slate-700' }}">
-                            All Licenses
-                        </a>
-                        <a href="{{ route('templates.index', array_merge(request()->except(['price', 'page']), ['license' => 'free'])) }}"
-                           class="block px-3.5 py-2 text-xs font-semibold hover:bg-slate-50 {{ $license === 'free' ? 'text-[#10b981] bg-emerald-50/50' : 'text-slate-700' }}">
-                            Free Only
-                        </a>
-                        <a href="{{ route('templates.index', array_merge(request()->except(['price', 'page']), ['license' => 'premium'])) }}"
-                           class="block px-3.5 py-2 text-xs font-semibold hover:bg-slate-50 {{ in_array($license, ['premium', 'paid']) ? 'text-[#f47402] bg-orange-50/50' : 'text-slate-700' }}">
-                            Premium Only
-                        </a>
-                    </div>
-                </div>
-
-                <!-- File Type Filter Pill Dropdown -->
-                @php
-                    $fileTypes = [
-                        'all' => 'All Formats',
-                        'fig' => '.FIG',
-                        'psd' => '.PSD',
-                        'ai' => '.AI',
-                        'svg' => '.SVG',
-                        'eps' => '.EPS',
-                        'zip' => '.ZIP'
-                    ];
-                    $isFormatActive = !empty($fileType) && $fileType !== 'all';
-                    $activeFileLabel = $fileTypes[$fileType] ?? 'All Formats';
-                @endphp
-                <div class="relative shrink-0" @click.away="if(openDropdown === 'format') openDropdown = null">
-                    <button type="button" 
-                            @click="openDropdown = openDropdown === 'format' ? null : 'format'"
-                            class="px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 {{ $isFormatActive ? 'bg-[#20165c] text-white shadow-sm' : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200/60' }}">
-                        <span>Format: {{ $activeFileLabel }}</span>
-                        <svg class="w-3.5 h-3.5 transition-transform" :class="openDropdown === 'format' ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-                    </button>
-                    <div x-show="openDropdown === 'format'" x-cloak x-transition.origin.top.left
-                         class="absolute left-0 mt-2 w-44 bg-white rounded-2xl shadow-xl border border-slate-200 py-1.5 z-40">
-                        @foreach($fileTypes as $fKey => $fLabel)
-                            <a href="{{ route('templates.index', array_merge(request()->except(['file_type', 'page']), $fKey === 'all' ? [] : ['file_type' => $fKey])) }}"
-                               class="block px-3.5 py-2 text-xs font-semibold hover:bg-slate-50 {{ ($fileType === $fKey) || ($fKey === 'all' && empty($fileType)) ? 'text-[#20165c] bg-purple-50/50' : 'text-slate-700' }}">
-                                {{ $fLabel }}
-                            </a>
-                        @endforeach
-                    </div>
-                </div>
-
-                <!-- Color Swatch Pill Filter -->
-                @php
-                    $colorSwatches = [
-                        'purple' => ['bg' => 'bg-[#20165c]', 'name' => 'Royal Purple', 'code' => '#20165c'],
-                        'tangerine' => ['bg' => 'bg-[#f47402]', 'name' => 'Tangerine', 'code' => '#f47402'],
-                        'emerald' => ['bg' => 'bg-[#10b981]', 'name' => 'Emerald Green', 'code' => '#10b981'],
-                        'dark' => ['bg' => 'bg-[#0f172a]', 'name' => 'Dark Slate', 'code' => '#0f172a'],
-                        'white' => ['bg' => 'bg-[#ffffff] border border-slate-300', 'name' => 'Clean White', 'code' => '#ffffff'],
-                    ];
-                @endphp
-                <div class="relative shrink-0 flex items-center gap-1.5 px-2.5 py-1 bg-slate-100 rounded-full border border-slate-200/60" title="Filter by dominant palette">
-                    <span class="text-[11px] font-semibold text-slate-500 mr-0.5 hidden sm:inline">Color:</span>
-                    @foreach($colorSwatches as $cKey => $cData)
-                        @php $isColorActive = ($color === $cKey); @endphp
-                        <a href="{{ route('templates.index', array_merge(request()->except(['color', 'page']), $isColorActive ? [] : ['color' => $cKey])) }}"
-                           class="w-4 h-4 rounded-full {{ $cData['bg'] }} transition-transform hover:scale-125 {{ $isColorActive ? 'ring-2 ring-offset-1 ring-[#20165c] scale-110' : '' }}"
-                           title="{{ $cData['name'] }}">
-                        </a>
+            <!-- Left Group: Clean Dropdown Selectors & Conditional Reset -->
+            <div class="flex flex-wrap items-center gap-2.5">
+                <!-- Category / File Type Dropdown -->
+                <select name="category"
+                        onchange="this.form.submit()"
+                        aria-label="Filter by category"
+                        class="bg-slate-50 hover:bg-slate-100/80 border border-slate-200/90 text-slate-700 text-xs font-medium rounded-xl px-3.5 py-2 focus:border-[#20165c] focus:ring-0 focus:outline-none transition cursor-pointer">
+                    @foreach($categoryOptions as $cKey => $cLabel)
+                        <option value="{{ $cKey }}" {{ ($categoryParam === $cKey || ($cKey === 'all' && empty($categoryParam))) ? 'selected' : '' }}>
+                            {{ $cLabel }}
+                        </option>
                     @endforeach
-                </div>
+                </select>
 
-                <!-- Sort By Filter Pill Dropdown -->
-                @php
-                    $sortOptions = [
-                        'newest' => 'Newest',
-                        'popular' => 'Most Downloaded',
-                        'price_low' => 'Price: Low to High',
-                        'price_high' => 'Price: High to Low',
-                    ];
-                    $isSortActive = in_array($sort, ['popular', 'price_low', 'price_high']);
-                    $activeSortLabel = $sortOptions[$sort] ?? 'Newest';
-                @endphp
-                <div class="relative shrink-0" @click.away="if(openDropdown === 'sort') openDropdown = null">
-                    <button type="button" 
-                            @click="openDropdown = openDropdown === 'sort' ? null : 'sort'"
-                            class="px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 {{ $isSortActive ? 'bg-[#20165c] text-white shadow-sm' : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200/60' }}">
-                        <svg class="w-3.5 h-3.5 text-slate-400" :class="{ '!text-white': {{ $isSortActive ? 'true' : 'false' }} }" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12"/></svg>
-                        <span>Sort: {{ $activeSortLabel }}</span>
-                        <svg class="w-3.5 h-3.5 transition-transform" :class="openDropdown === 'sort' ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-                    </button>
-                    <div x-show="openDropdown === 'sort'" x-cloak x-transition.origin.top.left
-                         class="absolute left-0 mt-2 w-48 bg-white rounded-2xl shadow-xl border border-slate-200 py-1.5 z-40">
-                        @foreach($sortOptions as $sKey => $sLabel)
-                            <a href="{{ route('templates.index', array_merge(request()->except(['sort', 'page']), ['sort' => $sKey])) }}"
-                               class="block px-3.5 py-2 text-xs font-semibold hover:bg-slate-50 {{ $sort === $sKey || ($sKey === 'newest' && empty($sort)) ? 'text-[#20165c] bg-purple-50/50' : 'text-slate-700' }}">
-                                {{ $sLabel }}
-                            </a>
-                        @endforeach
-                    </div>
-                </div>
+                <!-- License Dropdown -->
+                <select name="license"
+                        onchange="this.form.submit()"
+                        aria-label="Filter by license"
+                        class="bg-slate-50 hover:bg-slate-100/80 border border-slate-200/90 text-slate-700 text-xs font-medium rounded-xl px-3.5 py-2 focus:border-[#20165c] focus:ring-0 focus:outline-none transition cursor-pointer">
+                    @foreach($licenseOptions as $lKey => $lLabel)
+                        <option value="{{ $lKey }}" {{ $activeLicense === $lKey ? 'selected' : '' }}>
+                            {{ $lLabel }}
+                        </option>
+                    @endforeach
+                </select>
 
-                <!-- Reset Link (Clear All) -->
-                @if(request()->hasAny(['category', 'license', 'price', 'file_type', 'color', 'sort', 'q']))
+                <!-- Format Dropdown -->
+                <select name="file_type"
+                        onchange="this.form.submit()"
+                        aria-label="Filter by format"
+                        class="bg-slate-50 hover:bg-slate-100/80 border border-slate-200/90 text-slate-700 text-xs font-medium rounded-xl px-3.5 py-2 focus:border-[#20165c] focus:ring-0 focus:outline-none transition cursor-pointer">
+                    @foreach($formatOptions as $fKey => $fLabel)
+                        <option value="{{ $fKey }}" {{ ($fileType === $fKey || ($fKey === 'all' && empty($fileType))) ? 'selected' : '' }}>
+                            {{ $fLabel }}
+                        </option>
+                    @endforeach
+                </select>
+
+                <!-- Conditional Subtle Reset Link -->
+                @if($hasActiveFilters)
                     <a href="{{ route('templates.index') }}"
-                       class="px-2.5 py-1 text-xs font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 rounded-full transition-all inline-flex items-center gap-1 border border-rose-200 shrink-0"
-                       title="Reset all active filters">
-                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                        <span>Clear all</span>
+                       class="text-xs font-medium text-rose-600 hover:text-rose-700 px-2 py-1 text-decoration-none transition-colors">
+                        &times; Reset
                     </a>
                 @endif
-
             </div>
 
-            <!-- Right: View Controls (Count & Grid Density Toggle) -->
-            <div class="flex items-center gap-3 shrink-0">
-                <!-- Total Results Counter -->
-                <span class="text-xs font-medium text-slate-500 hidden md:inline-block whitespace-nowrap">
-                    Showing <strong class="text-slate-800 font-semibold">{{ number_format($templates->total()) }}</strong> templates
+            <!-- Right Group: Sort, Result Count & Grid Density Switcher -->
+            <div class="flex flex-wrap items-center gap-3">
+                <!-- Sort Dropdown -->
+                <select name="sort"
+                        onchange="this.form.submit()"
+                        aria-label="Sort templates"
+                        class="bg-slate-50 hover:bg-slate-100/80 border border-slate-200/90 text-slate-700 text-xs font-medium rounded-xl px-3.5 py-2 focus:border-[#20165c] focus:ring-0 focus:outline-none transition cursor-pointer">
+                    @foreach($sortOptions as $sKey => $sLabel)
+                        <option value="{{ $sKey }}" {{ ($sort === $sKey || ($sKey === 'newest' && empty($sort))) ? 'selected' : '' }}>
+                            {{ $sLabel }}
+                        </option>
+                    @endforeach
+                </select>
+
+                <!-- Subtle Result Count -->
+                <span class="text-xs text-slate-500 hidden sm:inline whitespace-nowrap">
+                    Showing {{ $templates->total() }} templates
                 </span>
 
-                <!-- Grid Density Toggle Buttons -->
-                <div class="flex items-center p-0.5 bg-slate-100 rounded-xl border border-slate-200/80">
-                    <!-- 3-Column Spacious Grid Button -->
+                <!-- Grid Column Density Toggle (3-Col Comfortable vs 5-Col Dense) -->
+                <div class="bg-slate-100 p-1 rounded-xl border border-slate-200/80 inline-flex items-center gap-1">
                     <button type="button"
                             @click="density = 'spacious'; localStorage.setItem('noksha_grid_density', 'spacious')"
                             :class="density === 'spacious' ? 'bg-white text-[#20165c] shadow-xs' : 'text-slate-500 hover:text-slate-700'"
                             class="p-1.5 rounded-lg transition-all cursor-pointer"
-                            title="3-Column Spacious Grid">
+                            title="3-Column Comfortable Masonry">
                         <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                             <path d="M2 4a1 1 0 011-1h3a1 1 0 011 1v12a1 1 0 01-1 1H3a1 1 0 01-1-1V4zm6 0a1 1 0 011-1h3a1 1 0 011 1v12a1 1 0 01-1 1H9a1 1 0 01-1-1V4zm6 0a1 1 0 011-1h3a1 1 0 011 1v12a1 1 0 01-1 1h-3a1 1 0 01-1-1V4z"/>
                         </svg>
                     </button>
-                    <!-- 4-Column Compact Grid Button -->
                     <button type="button"
                             @click="density = 'compact'; localStorage.setItem('noksha_grid_density', 'compact')"
                             :class="density === 'compact' ? 'bg-white text-[#20165c] shadow-xs' : 'text-slate-500 hover:text-slate-700'"
                             class="p-1.5 rounded-lg transition-all cursor-pointer"
-                            title="4-Column Compact Grid">
+                            title="5-Column Dense Masonry">
                         <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                             <path d="M2 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1H3a1 1 0 01-1-1V4zm5 0a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1H8a1 1 0 01-1-1V4zm5 0a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4zm5 0a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/>
                         </svg>
                     </button>
                 </div>
             </div>
-
-        </div>
+        </form>
     </section>
 
     <!-- ========================================================================= -->
-    <!-- 2. FULL-WIDTH ASSET SHOWCASE GRID (NO SIDEBAR, FREEEPIK / MAGNIFIC STYLE)   -->
+    <!-- 2. FULL-WIDTH ASSET SHOWCASE GRID (NO SIDEBAR)                            -->
     <!-- ========================================================================= -->
     <main class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
         
@@ -228,7 +168,7 @@
         @endif
 
         <!-- Responsive Pinterest-Style Masonry Grid with Density Switcher -->
-        <div :class="density === 'spacious' ? 'columns-2 sm:columns-3 lg:columns-4 gap-5' : 'columns-2 sm:columns-3 lg:columns-4 xl:columns-5 gap-5'">
+        <div :class="density === 'spacious' ? 'columns-1 sm:columns-2 lg:columns-3 gap-5' : 'columns-2 sm:columns-3 lg:columns-4 xl:columns-5 gap-5'">
             @forelse($templates as $template)
                 @php
                     $catName = $template->category ? $template->category->name : 'General';
@@ -346,7 +286,7 @@
                         <svg class="w-8 h-8 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
                     </div>
                     <h3 class="text-lg sm:text-xl font-bold text-[#121826]">No templates found matching your criteria</h3>
-                    <p class="text-xs sm:text-sm text-slate-500 mt-2 max-w-md mx-auto">Try adjusting or clearing your category, license, format, color, or search filters to explore the rest of the marketplace.</p>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-2 max-w-md mx-auto">Try adjusting or clearing your file type, license, or format filters to explore the marketplace.</p>
                     <div class="mt-6 flex items-center justify-center gap-3">
                         <a href="{{ route('templates.index') }}" 
                            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-[#20165c] hover:bg-[#181045] shadow-md transition-all">
