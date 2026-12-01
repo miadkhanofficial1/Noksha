@@ -100,28 +100,95 @@ class Resource extends Model
     }
 
     /**
-     * Get thumbnail URL accessor (supports S3, local storage, or external URL).
+     * Resolve a raw storage path or external URL into a normalized public asset URL.
+     */
+    public static function resolveAssetImageUrl(?string $rawPath): ?string
+    {
+        $path = trim((string) $rawPath);
+        if ($path === '') {
+            return null;
+        }
+
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://') || str_starts_with($path, 'data:')) {
+            return $path;
+        }
+
+        $cleanPath = ltrim(preg_replace('#^(public/|storage/)#i', '', ltrim($path, '/')), '/');
+        if ($cleanPath === '') {
+            return null;
+        }
+
+        $disk = config('filesystems.default', 'local');
+        if ($disk === 's3') {
+            return \Illuminate\Support\Facades\Storage::disk('s3')->url($cleanPath);
+        }
+
+        return asset('storage/' . $cleanPath);
+    }
+
+    /**
+     * Unified primary cover image URL accessor.
+     */
+    public function getCoverUrlAttribute(): string
+    {
+        $rawPath = $this->attributes['preview_image']
+            ?? $this->attributes['thumbnail']
+            ?? $this->attributes['cover_image']
+            ?? $this->attributes['image']
+            ?? null;
+
+        if (empty($rawPath) && !empty($this->preview_images) && is_array($this->preview_images)) {
+            $rawPath = collect($this->preview_images)->first(fn ($img) => !empty($img));
+        }
+
+        return static::resolveAssetImageUrl($rawPath) ?? asset('images/logo.png');
+    }
+
+    /**
+     * Get thumbnail URL accessor (alias of unified cover_url).
      */
     public function getThumbnailUrlAttribute(): string
     {
-        if (empty($this->preview_image)) {
-            return asset('images/logo.png');
+        return $this->cover_url;
+    }
+
+    /**
+     * Get ordered gallery showcase URLs (primary cover + additional slides, up to 5).
+     *
+     * @return array<int, string>
+     */
+    public function getGalleryImageUrlsAttribute(): array
+    {
+        $urls = [];
+
+        $primaryRaw = $this->attributes['preview_image']
+            ?? $this->attributes['thumbnail']
+            ?? $this->attributes['cover_image']
+            ?? $this->attributes['image']
+            ?? null;
+
+        if (!empty($primaryRaw)) {
+            $primaryUrl = static::resolveAssetImageUrl($primaryRaw);
+            if ($primaryUrl) {
+                $urls[] = $primaryUrl;
+            }
         }
 
-        if (str_starts_with($this->preview_image, 'http://') || str_starts_with($this->preview_image, 'https://')) {
-            return $this->preview_image;
+        $rawPreviews = $this->preview_images;
+        if (is_string($rawPreviews)) {
+            $rawPreviews = json_decode($rawPreviews, true);
         }
 
-        $disk = config('filesystems.default', 'public');
-        if ($disk === 's3') {
-            return \Illuminate\Support\Facades\Storage::disk('s3')->url($this->preview_image);
+        if (is_array($rawPreviews)) {
+            foreach ($rawPreviews as $slidePath) {
+                $slideUrl = static::resolveAssetImageUrl(is_string($slidePath) ? $slidePath : null);
+                if ($slideUrl && !in_array($slideUrl, $urls, true)) {
+                    $urls[] = $slideUrl;
+                }
+            }
         }
 
-        if (\Illuminate\Support\Facades\Storage::disk('public')->exists($this->preview_image)) {
-            return asset('storage/' . $this->preview_image);
-        }
-
-        return \Illuminate\Support\Facades\Storage::disk($disk)->url($this->preview_image);
+        return array_slice($urls, 0, 5);
     }
 
     /**

@@ -585,69 +585,73 @@
             <!-- ============================================== -->
             <div class="tab-pane fade show active" id="tab-assets" role="tabpanel" aria-labelledby="tab-assets-btn">
                 @if($assets->count() > 0)
-                    <div class="row g-4">
+                    <div class="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-5">
                         @foreach($assets as $asset)
-                            <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
-                                <div class="asset-card">
-                                    <a href="{{ route('resource.show', $asset->slug) }}" class="asset-thumb-box d-block text-decoration-none">
-                                        @if($asset->thumbnail_url)
-                                            <img src="{{ $asset->thumbnail_url }}" alt="{{ $asset->title }}" class="asset-thumb-img" onerror="this.src='{{ asset('images/logo.png') }}'">
-                                        @elseif($asset->thumbnail)
-                                            <img src="{{ asset('storage/' . ltrim(str_replace('storage/', '', $asset->thumbnail), '/')) }}" alt="{{ $asset->title }}" class="asset-thumb-img" onerror="this.src='{{ asset('images/logo.png') }}'">
-                                        @else
-                                            <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-indigo-950/30 text-indigo-400">
-                                                <i class="bi bi-file-earmark-image fs-1"></i>
-                                            </div>
+                            @php
+                                $catName = $asset->category->name ?? 'Graphics';
+                                $hasUploadedCover = !empty($asset->gallery_image_urls);
+                            @endphp
+                            <div class="break-inside-avoid mb-5 inline-block w-full bg-white rounded-2xl border border-slate-200/80 overflow-hidden hover:shadow-xl hover:shadow-[#20165c]/10 transition-all duration-300 group">
+                                <div class="relative w-full overflow-hidden bg-slate-50 block">
+                                    <a href="{{ route('resource.show', $asset->slug) }}" class="block w-full text-decoration-none">
+                                        @if($hasUploadedCover)
+                                            <img src="{{ $asset->cover_url }}"
+                                                 alt="{{ $asset->title }}"
+                                                 class="w-full h-auto block object-contain group-hover:scale-[1.03] transition-transform duration-500"
+                                                 loading="lazy"
+                                                 onerror="this.onerror=null; this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');">
                                         @endif
-
-                                        <!-- Category Pill -->
-                                        <div class="position-absolute top-0 start-0 m-2.5">
-                                            <span class="badge bg-white/80 text-slate-800 border border-gray-700/60 rounded-pill px-2.5 py-1 extra-small fw-bold shadow-sm backdrop-blur">
-                                                {{ $asset->category->name ?? 'Design' }}
-                                            </span>
-                                        </div>
-
-                                        <!-- Corner Pricing Badge -->
-                                        <div class="position-absolute top-0 end-0 m-2.5">
-                                            @if($asset->price > 0 && ($asset->is_paid ?? true))
-                                                <span class="bg-gradient-to-r from-[#f47402] to-amber-500 text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-sm">
-                                                    PREMIUM
-                                                </span>
-                                            @else
-                                                <span class="bg-[#10b981] text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-sm">
-                                                    FREE
-                                                </span>
-                                            @endif
+                                        <div class="{{ $hasUploadedCover ? 'hidden ' : '' }}w-full aspect-[4/3] flex flex-col items-center justify-center bg-slate-100 text-slate-400 p-6">
+                                            <i class="bi bi-file-earmark-image text-3xl text-[#20165c]/50 mb-1"></i>
+                                            <span class="text-[11px] font-medium text-slate-500">Preview Unavailable</span>
                                         </div>
                                     </a>
 
-                                    <div class="p-3.5 d-flex flex-column flex-grow-1 justify-content-between">
-                                        <div>
-                                            <h6 class="fw-bold text-[#121826] text-truncate mb-1" title="{{ $asset->title }}">
-                                                <a href="{{ route('resource.show', $asset->slug) }}" class="text-[#121826] text-decoration-none hover-primary">
-                                                    {{ $asset->title }}
-                                                </a>
-                                            </h6>
-                                            <div class="extra-small text-slate-500 mb-2">
-                                                <i class="bi bi-star-fill text-warning me-1"></i>
-                                                <span class="fw-bold text-[#121826]">{{ number_format($asset->reviews_avg_rating ?? 5.0, 1) }}</span>
-                                                <span>({{ $asset->reviews_count }} ratings)</span>
-                                            </div>
-                                        </div>
+                                    <!-- Category Pill (Top-Left) -->
+                                    <span class="position-absolute top-0 start-0 m-3 z-10 bg-[#20165c]/85 backdrop-blur-sm text-white text-[11px] font-semibold px-2.5 py-1 rounded-full shadow-sm pointer-events-none">
+                                        {{ $catName }}
+                                    </span>
 
-                                        <div class="pt-3 border-t border-slate-200 d-flex align-items-center justify-content-between">
-                                            <div>
-                                                @if($asset->is_free || $asset->price <= 0)
-                                                    <span class="badge bg-emerald-500/10 text-[#f47402] border border-emerald-500/20 fw-bold rounded-pill px-2.5 py-1 extra-small">Free</span>
-                                                @else
-                                                    <span class="fw-extrabold text-[#121826] fs-6 font-monospace">৳{{ number_format($asset->price, 0) }}</span>
-                                                @endif
-                                            </div>
+                                    <!-- Tier Pill (Top-Right) -->
+                                    <div class="position-absolute top-0 end-0 m-3 z-10 pointer-events-none">
+                                        @if($asset->price > 0 && ($asset->is_paid ?? true))
+                                            <span class="bg-gradient-to-r from-[#f47402] to-amber-500 text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-sm">
+                                                PREMIUM
+                                            </span>
+                                        @else
+                                            <span class="bg-[#10b981] text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-sm">
+                                                FREE
+                                            </span>
+                                        @endif
+                                    </div>
+                                </div>
 
-                                            <a href="{{ route('resource.show', $asset->slug) }}" class="inline-flex items-center justify-center px-3.5 py-1.5 rounded-xl bg-[#20165c] hover:bg-[#170f45] text-white font-medium text-xs shadow-sm transition-all duration-200 text-decoration-none">
-                                                View Asset
+                                <div class="p-3.5 bg-white">
+                                    <div class="mb-2">
+                                        <h6 class="fw-bold text-[#121826] text-truncate mb-1" title="{{ $asset->title }}">
+                                            <a href="{{ route('resource.show', $asset->slug) }}" class="text-[#121826] text-decoration-none hover:text-[#20165c]">
+                                                {{ $asset->title }}
                                             </a>
+                                        </h6>
+                                        <div class="extra-small text-slate-500">
+                                            <i class="bi bi-star-fill text-warning me-1"></i>
+                                            <span class="fw-bold text-[#121826]">{{ number_format($asset->reviews_avg_rating ?? 5.0, 1) }}</span>
+                                            <span>({{ $asset->reviews_count }} ratings)</span>
                                         </div>
+                                    </div>
+
+                                    <div class="pt-3 border-t border-slate-200 d-flex align-items-center justify-content-between">
+                                        <div>
+                                            @if($asset->is_free || $asset->price <= 0)
+                                                <span class="badge bg-emerald-500/10 text-[#10b981] border border-emerald-500/20 fw-bold rounded-pill px-2.5 py-1 extra-small">Free</span>
+                                            @else
+                                                <span class="fw-extrabold text-[#121826] fs-6 font-monospace">৳{{ number_format($asset->price, 0) }}</span>
+                                            @endif
+                                        </div>
+
+                                        <a href="{{ route('resource.show', $asset->slug) }}" class="inline-flex items-center justify-center px-3.5 py-1.5 rounded-xl bg-[#20165c] hover:bg-[#170f45] text-white font-medium text-xs shadow-sm transition-all duration-200 text-decoration-none">
+                                            View Asset
+                                        </a>
                                     </div>
                                 </div>
                             </div>

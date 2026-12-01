@@ -560,14 +560,18 @@ Route::get('/storage/{path}', function ($path) {
         abort(404);
     }
 
+    $cleanPath = ltrim($path, '/');
+
     $candidates = [
-        storage_path('app/public/' . $path),
-        public_path('uploads/' . $path),
-        public_path('storage/' . $path),
+        storage_path('app/public/' . $cleanPath),
+        storage_path('app/private/' . $cleanPath),
+        storage_path('app/' . $cleanPath),
+        public_path('uploads/' . $cleanPath),
+        public_path('storage/' . $cleanPath),
     ];
 
     foreach ($candidates as $filePath) {
-        if (file_exists($filePath) && !is_dir($filePath)) {
+        if (is_file($filePath) && is_readable($filePath)) {
             $mimeType = @mime_content_type($filePath) ?: 'application/octet-stream';
             return response()->file($filePath, [
                 'Content-Type' => $mimeType,

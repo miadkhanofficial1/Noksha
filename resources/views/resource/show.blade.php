@@ -228,40 +228,9 @@
                 
                 <!-- Large Product Preview Gallery -->
                 @php
-    $coverUrl = null;
-    if (isset($resource)) {
-        if (!empty($resource->preview_image)) {
-            if (str_starts_with($resource->preview_image, 'http://') || str_starts_with($resource->preview_image, 'https://')) {
-                $coverUrl = $resource->preview_image;
-            } else {
-                $cleanPath = ltrim(str_replace('storage/', '', $resource->preview_image), '/');
-                $coverUrl = asset('storage/' . $cleanPath);
-            }
-        } elseif (!empty($resource->thumbnail_url)) {
-            $coverUrl = $resource->thumbnail_url;
-        }
-    }
-
-    // Build complete gallery thumbnails array (up to 5 images)
-    $galleryImages = [];
-    if (!empty($coverUrl)) {
-        $galleryImages[] = $coverUrl;
-    }
-    if (isset($resource) && !empty($resource->preview_images)) {
-        $rawPreviews = is_array($resource->preview_images) ? $resource->preview_images : json_decode($resource->preview_images, true);
-        if (is_array($rawPreviews)) {
-            foreach ($rawPreviews as $pImg) {
-                if (empty($pImg)) continue;
-                $pUrl = str_starts_with($pImg, 'http://') || str_starts_with($pImg, 'https://')
-                    ? $pImg 
-                    : asset('storage/' . ltrim(str_replace('storage/', '', $pImg), '/'));
-                if (!in_array($pUrl, $galleryImages)) {
-                    $galleryImages[] = $pUrl;
-                }
-            }
-        }
-    }
-    $galleryImages = array_slice($galleryImages, 0, 5);
+    $galleryImages = isset($resource) ? $resource->gallery_image_urls : [];
+    $hasCover = count($galleryImages) > 0;
+    $coverUrl = $hasCover ? $galleryImages[0] : (isset($resource) ? $resource->cover_url : asset('images/logo.png'));
 
     // Filter out dummy/test strings (e.g. dlknfonsdof, asdf, etc.)
     $rawDesc = trim($resource->description ?? '');
@@ -294,20 +263,19 @@
     }
 @endphp
 
-                <!-- Compact Product Preview Gallery Frame (Max-h-[400px], Clean Slate-50 Canvas) -->
+                <!-- Full-Resolution Product Preview Showcase Stage -->
                 <div class="resource-preview-main mb-3 bg-slate-50 border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
-                    <div id="mainPreviewDisplay" class="resource-preview-box p-3 position-relative overflow-hidden bg-slate-50 d-flex align-items-center justify-content-center w-100" style="max-height: 400px; min-height: 320px; height: 380px;">
-                        @if(!empty($coverUrl))
+                    <div id="mainPreviewDisplay" class="resource-preview-box p-3 sm:p-4 position-relative overflow-hidden bg-slate-50 d-flex align-items-center justify-content-center w-100" style="min-height: 320px;">
+                        @if($hasCover)
                             <img src="{{ $coverUrl }}" 
                                  id="resourceMainCoverImg"
-                                 class="w-100 h-100 rounded-xl transition-all duration-300" 
-                                 style="max-height: 370px; object-fit: contain;"
+                                 class="w-full max-h-[560px] object-contain rounded-xl mx-auto block transition-all duration-300" 
                                  alt="{{ $resource->title }}"
                                  onerror="this.onerror=null; this.classList.add('d-none'); document.getElementById('previewVectorFallback').classList.remove('d-none');">
                         @endif
 
-                        <!-- Graceful Vector Showcase Fallback (When cover image is missing or broken) -->
-                        <div id="previewVectorFallback" class="{{ !empty($coverUrl) ? 'd-none' : '' }} w-100 h-100 p-4 d-flex flex-column align-items-center justify-content-center text-center bg-gradient-to-br from-purple-50/60 via-slate-50 to-amber-50/40 rounded-xl" style="max-height: 370px;">
+                        <!-- Graceful Vector Showcase Fallback (Only shown when no cover image exists or image fails to load) -->
+                        <div id="previewVectorFallback" class="{{ $hasCover ? 'd-none' : '' }} w-100 p-5 d-flex flex-column align-items-center justify-content-center text-center bg-gradient-to-br from-purple-50/60 via-slate-50 to-amber-50/40 rounded-xl" style="min-height: 320px;">
                             <div class="rounded-2xl p-3 bg-white border border-purple-100 shadow-sm mb-2 text-[#20165c]">
                                 <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                                     <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
@@ -326,8 +294,8 @@
                             </div>
                         </div>
 
-                        <!-- Top Floating Badges (Clean Editor's Choice & Pricing Tier) -->
-                        <span class="position-absolute top-0 start-0 m-3 badge bg-white/95 backdrop-blur-md text-[#121826] border border-slate-200 rounded-pill shadow-xs px-3.5 py-1.5 fw-bold small">
+                        <!-- Top Floating Badges (Editor's Choice & Pricing Tier) -->
+                        <span class="position-absolute top-0 start-0 m-3 badge bg-white/95 backdrop-blur-md text-[#121826] border border-slate-200 rounded-pill shadow-xs px-3.5 py-1.5 fw-bold small z-10">
                             <i class="bi bi-award-fill text-[#20165c] me-1"></i> Editor's Choice
                         </span>
 
@@ -343,16 +311,16 @@
                     </div>
                 </div>
 
-                <!-- Multi-image Preview Gallery Thumbnails (Up to 5 images) -->
+                <!-- Multi-image Preview Gallery Thumbnails (Up to 5 slides) -->
                 @if(count($galleryImages) > 1)
-                    <div class="d-flex align-items-center gap-2 mb-4 overflow-x-auto pb-1" id="previewGalleryStrip">
+                    <div class="d-flex align-items-center gap-2.5 mb-4 overflow-x-auto pb-1" id="previewGalleryStrip">
                         @foreach($galleryImages as $idx => $thumbUrl)
                             <button type="button" 
                                     onclick="switchMainPreview('{{ $thumbUrl }}', this)" 
                                     class="gallery-thumb-btn p-1 rounded-xl border-2 transition-all cursor-pointer flex-shrink-0 bg-white {{ $idx === 0 ? 'border-[#20165c] shadow-xs' : 'border-slate-200 hover:border-purple-300 opacity-75 hover:opacity-100' }}" 
-                                    style="width: 72px; height: 50px;"
-                                    title="View Preview {{ $idx + 1 }}">
-                                <img src="{{ $thumbUrl }}" class="w-100 h-100 rounded-lg" style="object-fit: cover;" alt="Preview {{ $idx + 1 }}">
+                                    style="width: 84px; height: 58px;"
+                                    title="View Slide {{ $idx + 1 }}">
+                                <img src="{{ $thumbUrl }}" class="w-100 h-100 rounded-lg object-cover" alt="Preview Slide {{ $idx + 1 }}">
                             </button>
                         @endforeach
                     </div>
@@ -876,16 +844,8 @@
             @if(isset($relatedResources) && $relatedResources->count() > 0)
                 @foreach($relatedResources as $rel)
                     @php
-                        $relCover = null;
-                        if (!empty($rel->preview_image)) {
-                            if (str_starts_with($rel->preview_image, 'http://') || str_starts_with($rel->preview_image, 'https://')) {
-                                $relCover = $rel->preview_image;
-                            } else {
-                                $relCover = asset('storage/' . ltrim(str_replace('storage/', '', $rel->preview_image), '/'));
-                            }
-                        } elseif (!empty($rel->thumbnail_url)) {
-                            $relCover = $rel->thumbnail_url;
-                        }
+                        $relHasCover = !empty($rel->gallery_image_urls);
+                        $relCover = $relHasCover ? $rel->cover_url : null;
                     @endphp
                     <div class="col-12 col-md-6 col-lg-4">
                         <div class="card h-100 bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition duration-200 flex flex-col justify-between">
