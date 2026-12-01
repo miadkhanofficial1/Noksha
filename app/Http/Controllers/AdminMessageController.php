@@ -95,6 +95,17 @@ class AdminMessageController extends Controller
     }
 
     /**
+     * Mark a support message as read via AJAX when opened in Admin HQ.
+     */
+    public function markAsRead(Request $request, int|string $id): JsonResponse
+    {
+        $request->merge(['status' => 'read']);
+        $request->headers->set('Accept', 'application/json');
+
+        return $this->updateStatus($request, $id);
+    }
+
+    /**
      * Update the status of a specific contact message.
      */
     public function updateStatus(Request|int|string $request, int|string|null $id = null): JsonResponse|RedirectResponse

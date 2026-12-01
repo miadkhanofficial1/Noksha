@@ -517,6 +517,7 @@ Route::middleware('auth')->group(function () {
 
         // 8. Customer Support Inquiries & Messages
         Route::get('/messages', [AdminMessageController::class, 'index'])->name('messages.index');
+        Route::post('/messages/{id}/read', [AdminMessageController::class, 'markAsRead'])->name('messages.read');
         Route::patch('/messages/{id}/status', [AdminMessageController::class, 'updateStatus'])->name('messages.updateStatus');
         Route::post('/messages/{id}/reply', [AdminMessageController::class, 'reply'])->name('messages.reply');
         Route::post('/support-messages/{id}/reply', [AdminMessageController::class, 'reply'])->name('support-messages.reply');

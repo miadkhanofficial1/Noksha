@@ -5,105 +5,7 @@
 @section('page_heading', 'Customer Support Messages & Inquiries')
 
 @section('content')
-<div x-data="{
-    activeModal: false,
-    selectedMsg: null,
-    replyText: '',
-    csrf: '{{ csrf_token() }}',
-    currentStatusFilter: '{{ $status }}',
-    viewMessage(msg) {
-        this.selectedMsg = msg;
-        this.replyText = '';
-        this.activeModal = true;
-
-        if (msg.status === 'unread') {
-            this.markAsRead(msg);
-        }
-    },
-    markAsRead(msg) {
-        fetch('/admin/messages/' + msg.id + '/status', {
-            method: 'PATCH',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': this.csrf,
-                'Accept': 'application/json'
-            },
-            body: JSON.stringify({ status: 'read' })
-        })
-        .then(res => res.json())
-        .then(data => {
-            if (data.success) {
-                msg.status = 'read';
-                if (this.selectedMsg && this.selectedMsg.id === msg.id) {
-                    this.selectedMsg.status = 'read';
-                }
-
-                // Update UI counters
-                const unreadEl = document.getElementById('adminUnreadMessagesCounter');
-                if (unreadEl) {
-                    unreadEl.textContent = data.unreadCount;
-                    if (data.unreadCount === 0) {
-                        unreadEl.className = 'text-2xl font-black text-[#121826]';
-                        const sub = document.getElementById('adminUnreadMessagesSubtext');
-                        if (sub) sub.innerHTML = '<span class=\"text-emerald-600 font-semibold\">Inbox all caught up</span>';
-                    }
-                }
-
-                const readEl = document.getElementById('adminReadMessagesCounter');
-                if (readEl) {
-                    readEl.textContent = data.readCount;
-                }
-
-                const sidebarBadge = document.getElementById('adminSidebarUnreadMessagesBadge');
-                if (sidebarBadge) {
-                    sidebarBadge.textContent = data.unreadCount;
-                    if (data.unreadCount <= 0) {
-                        sidebarBadge.classList.add('hidden');
-                    }
-                }
-
-                const unreadTabBadge = document.getElementById('adminUnreadTabBadge');
-                if (unreadTabBadge) {
-                    unreadTabBadge.textContent = data.unreadCount;
-                    if (data.unreadCount <= 0) {
-                        unreadTabBadge.classList.add('hidden');
-                    }
-                }
-
-                const readTabBadge = document.getElementById('adminReadTabBadge');
-                if (readTabBadge) {
-                    readTabBadge.textContent = 'Read (' + data.readCount + ')';
-                }
-
-                // Update status badge on message row
-                const rowBadge = document.getElementById('status-badge-' + msg.id);
-                if (rowBadge) {
-                    rowBadge.className = 'px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200 flex items-center gap-1 w-max';
-                    rowBadge.innerHTML = '<i class=\"bi bi-eye\"></i><span>Read</span>';
-                }
-
-                // Update row excerpt weight
-                const excerpt = document.getElementById('msg-excerpt-' + msg.id);
-                if (excerpt) {
-                    excerpt.className = 'truncate text-slate-700';
-                }
-
-                // If currently on unread filter tab, mark row so it smoothly transitions
-                const row = document.getElementById('msg-row-' + msg.id);
-                if (row && this.currentStatusFilter === 'unread') {
-                    row.classList.remove('bg-amber-50/20');
-                    row.classList.add('bg-purple-50/30', 'transition-all', 'duration-500');
-                    setTimeout(() => {
-                        if (this.currentStatusFilter === 'unread') {
-                            row.style.opacity = '0.4';
-                        }
-                    }, 300);
-                }
-            }
-        })
-        .catch(err => console.error('Auto mark-read failed:', err));
-    }
-}" class="space-y-6">
+<div x-data="supportInboxComponent()" class="space-y-6">
 
     <!-- 1. TOP STAT METRICS -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -471,7 +373,7 @@
             </div>
 
             <!-- Dual-Channel Support Reply Interface (Email + In-App Notification) -->
-            <form method="POST" :action="'/admin/messages/' + selectedMsg?.id + '/reply'" class="space-y-3 pt-3 border-t border-slate-100">
+            <form method="POST" :action="adminMessagesBaseUrl + '/' + selectedMsg?.id + '/reply'" class="space-y-3 pt-3 border-t border-slate-100">
                 @csrf
                 <div class="flex items-center justify-between flex-wrap gap-2">
                     <label for="admin_reply_message" class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
@@ -522,7 +424,7 @@
                 <div class="flex items-center gap-1.5">
                     
                     <!-- Mark Read Form -->
-                    <form method="POST" :action="'/admin/messages/' + selectedMsg?.id + '/status'">
+                    <form method="POST" :action="adminMessagesBaseUrl + '/' + selectedMsg?.id + '/status'">
                         @csrf
                         @method('PATCH')
                         <input type="hidden" name="status" value="read">
@@ -532,7 +434,7 @@
                     </form>
 
                     <!-- Mark Replied Form -->
-                    <form method="POST" :action="'/admin/messages/' + selectedMsg?.id + '/status'">
+                    <form method="POST" :action="adminMessagesBaseUrl + '/' + selectedMsg?.id + '/status'">
                         @csrf
                         @method('PATCH')
                         <input type="hidden" name="status" value="replied">
@@ -542,7 +444,7 @@
                     </form>
 
                     <!-- Delete Form -->
-                    <form method="POST" :action="'/admin/messages/' + selectedMsg?.id" onsubmit="return confirm('Permanently delete this inquiry?');">
+                    <form method="POST" :action="adminMessagesBaseUrl + '/' + selectedMsg?.id" onsubmit="return confirm('Permanently delete this inquiry?');">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-600 hover:text-white transition cursor-pointer">
@@ -559,3 +461,114 @@
 
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    function supportInboxComponent() {
+        const adminMessagesBaseUrl = @json(url(env('ADMIN_ROUTE_PREFIX', 'noksha-hq-secure-panel') . '/messages'));
+
+        return {
+            adminMessagesBaseUrl,
+            activeModal: false,
+            selectedMsg: null,
+            selectedMessage: null,
+            replyText: '',
+            currentStatusFilter: new URLSearchParams(window.location.search).get('status') || @json($status ?? 'all'),
+            viewMessage(msg) {
+                this.openMessage(msg);
+            },
+            openMessage(msg) {
+                this.selectedMsg = msg;
+                this.selectedMessage = msg;
+                this.replyText = '';
+                this.activeModal = true;
+                if (msg && msg.status === 'unread') {
+                    this.markMessageAsRead(msg);
+                }
+            },
+            markMessageAsRead(msg) {
+                const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || @json(csrf_token());
+
+                fetch(`${adminMessagesBaseUrl}/${msg.id}/read`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': csrfToken,
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                    }
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (!data || data.success === false) return;
+
+                    msg.status = 'read';
+                    if (this.selectedMsg && this.selectedMsg.id === msg.id) {
+                        this.selectedMsg.status = 'read';
+                    }
+
+                    const unreadEl = document.getElementById('adminUnreadMessagesCounter');
+                    if (unreadEl) {
+                        unreadEl.textContent = data.unreadCount;
+                        if (Number(data.unreadCount) === 0) {
+                            unreadEl.className = 'text-2xl font-black text-[#121826]';
+                            const sub = document.getElementById('adminUnreadMessagesSubtext');
+                            if (sub) {
+                                sub.innerHTML = '<span class="text-emerald-600 font-semibold">Inbox all caught up</span>';
+                            }
+                        }
+                    }
+
+                    const readEl = document.getElementById('adminReadMessagesCounter');
+                    if (readEl) {
+                        readEl.textContent = data.readCount;
+                    }
+
+                    const sidebarBadge = document.getElementById('adminSidebarUnreadMessagesBadge');
+                    if (sidebarBadge) {
+                        sidebarBadge.textContent = data.unreadCount;
+                        if (Number(data.unreadCount) <= 0) {
+                            sidebarBadge.classList.add('hidden');
+                        }
+                    }
+
+                    const unreadTabBadge = document.getElementById('adminUnreadTabBadge');
+                    if (unreadTabBadge) {
+                        unreadTabBadge.textContent = data.unreadCount;
+                        if (Number(data.unreadCount) <= 0) {
+                            unreadTabBadge.classList.add('hidden');
+                        }
+                    }
+
+                    const readTabBadge = document.getElementById('adminReadTabBadge');
+                    if (readTabBadge) {
+                        readTabBadge.textContent = `Read (${data.readCount})`;
+                    }
+
+                    const rowBadge = document.getElementById('status-badge-' + msg.id);
+                    if (rowBadge) {
+                        rowBadge.className = 'px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200 inline-flex items-center gap-1 w-max';
+                        rowBadge.innerHTML = '<i class="bi bi-eye"></i><span>Read</span>';
+                    }
+
+                    const excerpt = document.getElementById('msg-excerpt-' + msg.id);
+                    if (excerpt) {
+                        excerpt.className = 'truncate text-slate-700';
+                    }
+
+                    const row = document.getElementById('msg-row-' + msg.id);
+                    if (row && this.currentStatusFilter === 'unread') {
+                        row.classList.remove('bg-amber-50/20');
+                        row.classList.add('bg-purple-50/30', 'transition-all', 'duration-500');
+                        setTimeout(() => {
+                            if (this.currentStatusFilter === 'unread') {
+                                row.style.opacity = '0.4';
+                            }
+                        }, 300);
+                    }
+                })
+                .catch(err => console.error('Auto mark-read failed:', err));
+            }
+        };
+    }
+</script>
+@endpush
